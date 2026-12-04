@@ -12,6 +12,21 @@ function lineCol(source, offset) {
 }
 
 /**
+ * Lines a comment tells microtypo to leave alone: `microtypo-ignore-line` on the line itself,
+ * `microtypo-ignore-next-line` on the line before. Works in any comment syntax.
+ * @returns {Set<number>} 1-based line numbers
+ */
+export function ignoredLines(source) {
+  const out = new Set();
+  if (!source.includes('microtypo-ignore')) return out;
+  source.split('\n').forEach((text, i) => {
+    if (text.includes('microtypo-ignore-next-line')) out.add(i + 2);
+    else if (text.includes('microtypo-ignore-line')) out.add(i + 1);
+  });
+  return out;
+}
+
+/**
  * Work out what to do with a file: which adapter, which locale, whether to run code checks.
  * @returns {{ adapter: string|null, locale: string|null, localeSource: string|null, code: boolean, skip?: string }}
  */
@@ -67,8 +82,10 @@ export function checkFile(source, filePath, options = {}) {
   if (p.code && options.code !== false) {
     for (const i of checkCode(source, filePath)) issues.push({ ...i, ...lineCol(source, i.start) });
   }
-  issues.sort((a, b) => a.start - b.start);
-  return { locale: p.locale, issues, skipped };
+  const ignored = ignoredLines(source);
+  const kept = ignored.size ? issues.filter((i) => !ignored.has(i.line)) : issues;
+  kept.sort((a, b) => a.start - b.start);
+  return { locale: p.locale, issues: kept, skipped };
 }
 
 /**
@@ -88,7 +105,15 @@ export function fixFile(source, filePath, options = {}) {
     .sort((a, b) => b.start - a.start)
     .map((s) => ({ s, ...s.decode(source.slice(s.start, s.end)) }));
   const opts = { ...options, quotes: fileQuotes(decoded, p.locale, options) };
+  const ignored = ignoredLines(source);
   for (const { s, text, map } of decoded) {
+    if (ignored.size) {
+      const from = lineCol(source, s.start).line;
+      const to = lineCol(source, s.end).line;
+      let skip = false;
+      for (let n = from; n <= to && !skip; n++) skip = ignored.has(n);
+      if (skip) continue;
+    }
     const r = fix(text, p.locale, opts);
     if (r.text === text) continue;
     // Later passes work on already-fixed text, so their offsets are close, not exact: clamp them.

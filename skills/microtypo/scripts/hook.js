@@ -5,6 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { checkFile } from '../engine/index.js';
 import { visible } from '../engine/chars.js';
+import { findConfig, isIgnored } from '../engine/config.js';
 
 const MAX = 15;
 
@@ -16,29 +17,19 @@ function readStdin() {
   }
 }
 
-function findConfig(start) {
-  let dir = resolve(start);
-  for (;;) {
-    const f = join(dir, '.microtypo.json');
-    if (existsSync(f)) {
-      try {
-        return JSON.parse(readFileSync(f, 'utf8'));
-      } catch {
-        return {};
-      }
-    }
-    const up = dirname(dir);
-    if (up === dir) return {};
-    dir = up;
-  }
-}
-
 const input = readStdin();
 const file = input?.tool_input?.file_path || input?.tool_input?.notebook_path;
 if (!file || !existsSync(file)) process.exit(0);
 
-const config = findConfig(dirname(file));
-if (config.hook === false) process.exit(0);
+let config = {};
+let configDir = null;
+try {
+  ({ config, dir: configDir } = findConfig(dirname(file)));
+} catch (e) {
+  process.stderr.write(`microtypo: ${e.message}\n`);
+  process.exit(0);
+}
+if (config.hook === false || isIgnored(file, config, configDir)) process.exit(0);
 
 let source;
 try {

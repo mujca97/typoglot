@@ -76,8 +76,16 @@ Files that can't be checked because their language is unsupported (`locales/ja/�
   "locale": "de-DE",
   "quotes": { "it-IT": "“”", "es-ES": "«»" },
   "disable": ["fractions"],
+  "ignore": ["test/fixtures/", "*.min.json"],
   "hook": true
 }
+```
+
+`ignore` leaves files out of `check`, `fix` and the hook. Patterns work like `.gitignore`: a folder covers everything in it, `*` stays within one folder, `**` crosses folders, and a pattern without a slash matches at any depth. To leave a single line alone, such as an example that shows another language's quotes on purpose, put `microtypo-ignore-line` in a comment on that line, or `microtypo-ignore-next-line` on the line before:
+
+```html
+<!-- microtypo-ignore-next-line: shows German quotes on purpose -->
+<p>German uses „these“.</p>
 ```
 
 `quotes` picks the quotation-mark style where a language has more than one correct style. Without it, each file keeps the style it already uses most (Spanish and Italian default to “ ”). Mixing styles in one file is reported either way.

@@ -6,6 +6,16 @@ import { execFileSync } from 'node:child_process';
 import { checkFile, fixFile, check, fix, lineDiff, inlineDiff } from '../engine/index.js';
 import { LOCALE_IDS, resolveLocale, getLocale, resolveQuoteStyle } from '../engine/locales.js';
 import { visible } from '../engine/chars.js';
+import { findConfig as locateConfig, isIgnored } from '../engine/config.js';
+
+function loadConfig(start) {
+  try {
+    return locateConfig(start);
+  } catch (e) {
+    console.error(`microtypo: ${e.message}`);
+    process.exit(2);
+  }
+}
 
 const HELP = `microtypo — microtypography for websites and apps
 
@@ -31,6 +41,8 @@ Options
 Locales are read from paths like locales/de/…, de-CH.json, fr.lproj/, values-en-rGB/, app_de.arb.
 A .microtypo.json with { "locale": "de-DE" } sets the default for files without one, and
 { "quotes": { "it-IT": "“”", "es-ES": "«»" } } picks the quote style per language.
+{ "ignore": ["test/fixtures/"] } leaves files out (.gitignore patterns). A comment with
+microtypo-ignore-line, or microtypo-ignore-next-line on the line before, leaves one line out.
 
 In a diff, changed characters are highlighted and invisible ones are named:
 ␣ space, ⟨nbsp⟩ no-break space, ⟨thin-nbsp⟩ narrow no-break space, ⟨thin⟩ thin space, ⇥ tab.`;
@@ -54,17 +66,6 @@ function parseArgs(argv) {
     else args._.push(a);
   }
   return args;
-}
-
-function findConfig(start) {
-  let dir = resolve(start);
-  for (;;) {
-    const f = join(dir, '.microtypo.json');
-    if (existsSync(f)) return JSON.parse(readFileSync(f, 'utf8'));
-    const up = dirname(dir);
-    if (up === dir) return {};
-    dir = up;
-  }
 }
 
 /** Fail early, with a readable message, on a quote style a locale doesn't use. */
@@ -211,7 +212,7 @@ function main() {
       process.exit(2);
     }
     const input = rest.join(' ');
-    const quotes = args.quotes ?? findConfig(process.cwd()).quotes;
+    const quotes = args.quotes ?? loadConfig(process.cwd()).config.quotes;
     validateQuotes(args.quotes, [locale]);
     validateQuotes(typeof quotes === 'object' ? quotes : null, []);
     const opts = { quotes };
@@ -230,7 +231,7 @@ function main() {
   }
 
   const paths = rest.length ? rest : ['.'];
-  const config = findConfig(process.cwd());
+  const { config, dir: configDir } = loadConfig(process.cwd());
   const quotes = args.quotes ?? config.quotes;
   if (typeof quotes === 'object') validateQuotes(quotes, []);
   const min = SEV[args.min] ?? 1;
@@ -265,6 +266,7 @@ function main() {
       continue;
     }
     for (const file of walk(root)) {
+      if (isIgnored(file, config, configDir)) continue;
       const touched = since?.changed.get(resolve(file));
       if (since && !touched) continue;
       let source;
