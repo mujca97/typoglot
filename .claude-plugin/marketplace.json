@@ -1,0 +1,13 @@
+{
+  "name": "microtypo",
+  "owner": {
+    "name": "mujca97"
+  },
+  "plugins": [
+    {
+      "name": "microtypo",
+      "source": "./",
+      "description": "Microtypography for websites and apps: the skill plus a hook that checks every edited translation file."
+    }
+  ]
+}

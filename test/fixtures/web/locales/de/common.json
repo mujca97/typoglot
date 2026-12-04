@@ -1,0 +1,10 @@
+{
+  "checkout": {
+    "title": "Bestellung bestätigt",
+    "product": "Poster \"Swiss Style\" - 50x70 cm",
+    "delivery": "Lieferung in 3-5 Werktagen, z.B. am 9. Dezember",
+    "total": "Gesamt: EUR 1299.00",
+    "greeting": "Hallo {name}, du hast {{count}} neue Nachrichten...",
+    "link": "https://example.com/a-b"
+  }
+}

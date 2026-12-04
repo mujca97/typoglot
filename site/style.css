@@ -1,0 +1,559 @@
+/* Allo by Josh Puckett (SIL Open Font License, see fonts/Allo-OFL.txt), from the allo-font npm package. */
+@font-face {
+  font-family: 'Allo';
+  src: url('./fonts/AlloVariableFriendly.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Soft, glossy, rounded. Marble cyan is the brand; the four rule colors mark what changed. */
+:root {
+  --bg: #f2f3f5;
+  --text: #141216;
+  --muted: #77727d;
+  --faint: #a7a2ad;
+  --divider: #e3e5e9;
+  /* glass-marble cyan: pale highlight, blue body, aqua glow at the bottom */
+  --accent: #00b9f2;
+  --accent-hi: #9ef2f6;
+  --accent-glow: #4ff8e6;
+  --accent-lo: #0080c4;
+  --accent-ink: #0088c8; /* accent as text: darker, so it stays readable on white */
+
+
+  /* rule colors, same as the engine's CATEGORIES */
+  --punctuation: #2b6dff;
+  --spacing: #ffa800;
+  --numbers: #9b3dff;
+  --styles: #ff2e7e;
+
+  --surface: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+  /* Cards: flat on the page, a hairline and a bright lip along the top edge inside */
+  --card-shadow: 0 0 0 1px rgba(20, 30, 40, .08), inset 0 1.5px 0 #fff;
+  /* The toast only: it floats over content and keeps a soft shadow */
+  --shadow: 0 1px 0 #fff inset, 0 0 0 1px rgba(255, 255, 255, .9) inset, 0 1px 2px rgba(40, 20, 60, .06), 0 10px 30px -12px rgba(60, 30, 90, .18);
+  /* White pills (secondary buttons, menus, badges): a hairline and no drop shadow; a bright lip along the
+     top edge and a faint shade at the bottom, inside */
+  --pill: linear-gradient(180deg, #ffffff 0%, #f0f2f4 100%);
+  --pill-shadow: 0 0 0 1px rgba(20, 30, 40, .12), inset 0 1.5px 0 #fff, inset 0 -3px 6px -2px rgba(20, 30, 40, .06);
+  --pill-shadow-hover: 0 0 0 1px rgba(20, 30, 40, .22), inset 0 1.5px 0 #fff, inset 0 -3px 6px -2px rgba(20, 30, 40, .06);
+  --inset: inset 0 1px 3px rgba(40, 20, 60, .10), inset 0 0 0 1px rgba(40, 20, 60, .05);
+  /* Like the marble: soft highlight on top, deeper blue middle, aqua glow rising from the bottom */
+  --gloss:
+    radial-gradient(55% 40% at 50% 8%, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(90% 55% at 50% 120%, rgba(79, 248, 230, .9) 0%, rgba(79, 248, 230, 0) 70%),
+    linear-gradient(180deg, #2ccdf8 0%, #00aef0 50%, #008ed6 100%);
+  --gloss-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 -2px 5px rgba(0, 60, 110, .22) inset, 0 4px 14px -2px rgba(0, 185, 242, .5);
+
+  --font: 'Allo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --measure: 1040px;
+  --pad: clamp(16px, 4vw, 32px);
+  --slow: 1;
+
+  /* motion: strong custom curves, short durations */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; overflow-x: clip; }
+body {
+  margin: 0;
+  overflow-x: clip;
+  color: var(--text);
+  font: 400 15px/1.55 var(--font);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+button, select, textarea, input { font: inherit; color: inherit; }
+code { font-family: var(--mono); }
+
+/* ---------- Tab bar header ---------- */
+.masthead {
+  position: sticky; top: 0; z-index: 20;
+  max-width: var(--measure); margin: 0 auto; padding: 12px var(--pad) 0;
+}
+.masthead::before {
+  content: ''; position: absolute; inset: 0 0 -18px; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, var(--bg) 55%, rgba(242, 243, 245, 0));
+}
+.masthead-inner {
+  display: flex; align-items: center; gap: 4px; padding: 6px;
+  background: rgba(255, 255, 255, .72); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border-radius: 999px; box-shadow: var(--card-shadow);
+}
+.wordmark {
+  display: inline-flex; align-items: center; gap: 9px; padding: 6px 18px 6px 6px; border-radius: 999px;
+  font-size: 16px; font-weight: 700; color: var(--text); text-decoration: none; letter-spacing: -.02em;
+  transition: transform 160ms var(--ease-out);
+}
+/* App-icon tile: a white German low quote on glossy cyan */
+.wm-tile {
+  width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; flex: none;
+  color: #fff; background: var(--gloss); box-shadow: var(--gloss-shadow);
+  font-size: 30px; font-weight: 700; line-height: 0;
+}
+.wm-tile span { display: block; transform: translateY(-4px); }
+.masthead-nav { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.masthead-nav a { padding: 9px 14px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 14px; position: relative; }
+.masthead-nav a { transition: color 200ms ease; }
+/* Round GitHub button: the white pill recipe, icon centred in the circle */
+.gh {
+  flex: none; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; margin: 0 2px 0 6px;
+  border-radius: 50%; color: var(--text); background: var(--pill); box-shadow: var(--pill-shadow);
+  transition: box-shadow 200ms ease, transform 160ms var(--ease-out);
+}
+.gh svg { display: block; width: 19px; height: 19px; }
+
+/* ---------- Hero ---------- */
+.hero { max-width: var(--measure); margin: 0 auto; padding: 72px var(--pad) 8px; text-align: center; }
+.hero-title { font-size: clamp(34px, 5.4vw, 56px); line-height: 1.05; font-weight: 700; letter-spacing: -.035em; margin: 0 auto 16px; max-width: 14em; text-wrap: balance; }
+.lede { color: var(--muted); font-size: 18px; max-width: 32em; margin: 0 auto 28px; }
+
+.install-line, .code-block {
+  display: flex; align-items: center; gap: 10px; max-width: 100%;
+  background: var(--surface); box-shadow: var(--card-shadow); border-radius: 999px; padding: 6px 6px 6px 20px;
+}
+.install-line { width: fit-content; margin: 0 auto; }
+.install-line .prompt { color: var(--faint); font-family: var(--mono); }
+.install-line code, .code-block code { font-size: 13.5px; white-space: nowrap; overflow: auto; min-width: 0; scrollbar-width: none; }
+.copy {
+  border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; white-space: nowrap;
+  font-size: 13px; font-weight: 600; color: #fff; background: var(--gloss); box-shadow: var(--gloss-shadow);
+  min-width: 76px; transition: transform 160ms var(--ease-out), filter 200ms ease;
+}
+.copy.copied, .ctl.copied { animation: label-swap 240ms var(--ease-out); }
+@keyframes label-swap { from { filter: blur(2px); opacity: .6; } }
+
+/* ---------- Sections ---------- */
+.section { max-width: var(--measure); margin: 0 auto; padding: 64px var(--pad) 0; scroll-margin-top: 24px; }
+.section-head { margin-bottom: 20px; text-align: center; }
+.section-head h2 { font-size: 26px; font-weight: 700; letter-spacing: -.025em; margin: 0 0 4px; }
+.section-lede { margin: 0 auto; max-width: 36em; color: var(--muted); }
+
+.demo-card, .checker-input, .checker-output { background: var(--surface); border-radius: 28px; box-shadow: var(--card-shadow); min-width: 0; }
+
+/* Pill buttons */
+.locale-switch {
+  display: flex; width: fit-content; gap: 2px; padding: 4px; margin: 0 auto 14px; max-width: 100%;
+  border-radius: 999px; background: #e6e8eb; box-shadow: var(--inset);
+  overflow-x: auto; scrollbar-width: none;
+}
+.locale-switch::-webkit-scrollbar { display: none; }
+.locale-cap { display: none; }
+/* When the names don't fit on one line (app.js sets .flags): bigger flags with no track, the chosen
+   one in a white circle, its name above */
+.flags .locale-switch { gap: 4px; padding: 0; margin-bottom: 14px; background: none; box-shadow: none; border-radius: 0; overflow: visible; }
+.flags .locale-switch .locale-btn { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 50%; }
+.flags .locale-switch .locale-btn .flag-ball { transform: scale(1.4); }
+.flags .locale-switch .locale-btn:not([aria-selected='true']) .flag-ball { filter: saturate(.75); opacity: .82; }
+.flags .locale-name { display: none; }
+.flags .locale-cap { display: block; margin: -4px 0 6px; text-align: center; font-size: 14px; font-weight: 600; }
+/* Wording for mouse or touch: on a phone there's nothing to hover */
+.touch-only { display: none; }
+@media (hover: none) { .hover-only { display: none; } .touch-only { display: inline; } }
+.locale-btn, .ctl {
+  display: inline-flex; align-items: center; gap: 7px; border: 0; border-radius: 999px; cursor: pointer; user-select: none;
+  padding: 9px 16px; font-size: 14px; font-weight: 600;
+  background: var(--pill); box-shadow: var(--pill-shadow);
+  transition: transform 160ms var(--ease-out), box-shadow 200ms ease, color 200ms ease, background-color 200ms ease;
+}
+
+.locale-btn .code { color: var(--faint); font-weight: 500; font-size: 12px; }
+.locale-switch .locale-btn { background: transparent; box-shadow: none; padding: 8px 14px; color: var(--muted); white-space: nowrap; flex: none; }
+.locale-switch .locale-btn[aria-selected='true'] { color: var(--text); background: var(--pill); box-shadow: var(--pill-shadow); }
+.ctl.small { padding: 7px 14px; font-size: 13px; }
+.ctl.primary { color: #fff; background: var(--gloss); box-shadow: var(--gloss-shadow); }
+
+/* Legend of rule colors */
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin: 18px 6px 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+/* Each rule's sign on a glossy tile in its color, like the logo tile (legend and checker issues) */
+.legend i, .issue-pop .cat {
+  position: relative; display: inline-grid; place-items: center; flex: none; overflow: hidden;
+  width: 22px; height: 22px; border-radius: 7px;
+  font-style: normal; font-size: 13px; font-weight: 600; line-height: 1; color: #fff;
+  background: radial-gradient(circle at 50% 115%, color-mix(in srgb, var(--c) 45%, #fff) 0%, var(--c) 55%, color-mix(in srgb, var(--c) 78%, #000) 100%);
+  box-shadow: 0 2px 6px -1px color-mix(in srgb, var(--c) 55%, transparent), inset 0 -1px 2px rgba(0, 0, 0, .18);
+}
+.legend i::after, .issue-pop .cat::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(50% 30% at 50% 10%, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0));
+}
+
+/* ---------- Demo ---------- */
+.demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.demo-card { padding: 8px; display: flex; flex-direction: column; }
+/* Before / After: a white hairline pill (the secondary-button recipe) with a glossy dot */
+.card-tag {
+  align-self: flex-start; display: flex; align-items: center; gap: 7px;
+  margin: 8px 8px 4px; padding: 5px 12px 5px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; color: var(--text); background: var(--pill); box-shadow: var(--pill-shadow);
+}
+.card-tag::before {
+  content: ''; flex: none; width: 10px; height: 10px; border-radius: 50%;
+  /* the rule tiles' crystal: a bright lens at the top over a colour that glows from below */
+  background:
+    radial-gradient(60% 38% at 50% 18%, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0)),
+    radial-gradient(circle at 50% 115%, color-mix(in srgb, var(--c) 45%, #fff) 0%, var(--c) 55%, color-mix(in srgb, var(--c) 75%, #000) 100%);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--c) 55%, transparent), inset 0 -1px 1px rgba(0, 0, 0, .18);
+}
+.before .card-tag { --c: #e5484d; }
+.after .card-tag { --c: var(--accent); }
+.card-tag .dot, .card-foot { display: none; }
+.screen {
+  margin: 4px 0 0; border-radius: 20px; background: #fff;
+  box-shadow: 0 0 0 1px rgba(40, 20, 60, .05), 0 2px 6px -3px rgba(60, 30, 90, .1);
+}
+.app-row { padding: 14px 18px; }
+.app-row + .app-row { border-top: 1px solid var(--divider); }
+.app-key { display: none; }
+.app-val { font-size: 17px; font-weight: 500; overflow-wrap: anywhere; }
+.app-row.title .app-val { font-size: 21px; font-weight: 700; letter-spacing: -.02em; }
+.app-row.total .app-val { font-weight: 700; }
+
+/* Before: same text as After; what's wrong is marked in red */
+.before .screen { background: #fafbfc; }
+/* the same tinted mark as a fix in After, but always red */
+.mark { position: relative; color: #d23a3a; border-radius: 4px; padding: 0 1px; cursor: help; background: rgba(229, 72, 77, .13); }
+.mark.zero { background: none; padding: 0; }
+.mark sup { display: none; }
+
+/* After: the swaps light up in the same color */
+.swap .old { color: var(--c); text-decoration: line-through; opacity: .7; }
+.swap .new { display: none; }
+.swap.zero .old { display: inline-block; min-width: .5em; }
+.swap.on .old { display: none; }
+.swap.on .new {
+  display: inline; border-radius: 4px; padding: 0 1px;
+  /* the fix in its rule's color, darkened a little so it reads on the tint */
+  color: color-mix(in srgb, var(--c) 82%, #000); font-weight: 650;
+  background: color-mix(in srgb, var(--c) 22%, transparent);
+}
+.swap { position: relative; cursor: help; }
+/* Spacing fixes are invisible characters: show each as a small tinted slot, so the spacing color shows up too */
+.swap.ws.on .new { display: inline-block; min-width: .42em; height: 1.05em; padding: 0; vertical-align: -.16em; border-radius: 3px; background: color-mix(in srgb, var(--c) 42%, transparent); }
+/* Editing: the caret selects each mistake and types the fix (app.js drives the timing) */
+#demo-after { position: relative; }
+.swap.sel .old { color: var(--text); text-decoration: none; opacity: 1; background: #b4dcff; border-radius: 2px; }
+.swap.typing .new { display: inline-block; clip-path: inset(-4px 100% -4px 0); animation: type var(--t) steps(var(--n)) forwards; }
+@keyframes type { to { clip-path: inset(-4px 0 -4px 0); } }
+.edit-caret {
+  position: absolute; z-index: 4; width: 2px; height: 1.3em; border-radius: 1px; background: var(--accent);
+  pointer-events: none; opacity: 0;
+  transition: left calc(220ms * var(--slow)) var(--ease-out), top calc(220ms * var(--slow)) var(--ease-out), opacity 150ms;
+}
+.edit-caret.show { opacity: 1; }
+.edit-caret.typing { transition: left var(--t) steps(var(--n)), top calc(220ms * var(--slow)) var(--ease-out), opacity 150ms; }
+.edit-caret.idle { animation: caret-blink 1s steps(1) infinite; }
+@keyframes caret-blink { 50% { opacity: 0; } }
+
+/* Invisible spaces */
+.sp { position: relative; }
+body.show-invisible .sp { background: color-mix(in srgb, var(--spacing) 18%, transparent); border-radius: 3px; }
+.sym { color: var(--spacing); font-family: var(--mono); font-size: .85em; }
+.sym.nn { color: var(--numbers); }
+
+/* ---------- Checker ---------- */
+/* Both panels share the checker's rows (subgrid): the bars line up, and the text box is exactly
+   as tall as the preview next to it. The issue groups get a third row on the output side only. */
+.checker { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+/* Both panels are as tall as the taller one; the bars share one height, so the text box and the preview match */
+.checker-input, .checker-output { display: flex; flex-direction: column; padding: 8px; }
+.checker-input > *, .checker-output > * { min-width: 0; }
+.checker-bar { display: flex; align-items: center; gap: 8px; padding: 6px; flex-wrap: wrap; min-height: 60px; }
+.checker-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+/* ---------- Language menu ---------- */
+.lang-menu { position: relative; }
+.lang-trigger {
+  display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; cursor: pointer;
+  padding: 8px 14px; font-size: 14px; font-weight: 600; color: var(--text);
+  background: var(--pill); box-shadow: var(--pill-shadow); transition: transform 160ms var(--ease-out), box-shadow 200ms ease;
+}
+.lang-trigger .lang-flag { display: inline-flex; }
+.lang-chev { width: 12px; height: 12px; margin-left: 6px; color: var(--muted); transition: transform 200ms var(--ease-out); }
+.lang-menu.open .lang-chev { transform: rotate(180deg); }
+.lang-trigger:active { transform: scale(0.97); }
+
+.lang-list {
+  position: absolute; top: calc(100% + 8px); left: 0; z-index: 15; min-width: 240px;
+  margin: 0; padding: 6px; list-style: none; outline: none;
+  background: rgba(255, 255, 255, .9); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border-radius: 20px; box-shadow: 0 0 0 1px rgba(40, 20, 60, .06), 0 16px 40px -12px rgba(60, 30, 90, .28), 0 2px 6px rgba(40, 20, 60, .06);
+  /* Scales out of the trigger, not from its own center */
+  transform-origin: 24px top;
+  opacity: 0; transform: scale(.96) translateY(-4px); visibility: hidden; pointer-events: none;
+  transition: opacity 120ms ease, transform 120ms var(--ease-out), visibility 0s 120ms; /* close: quick */
+}
+.lang-menu.open .lang-list {
+  opacity: 1; transform: none; visibility: visible; pointer-events: auto;
+  transition: opacity 160ms ease, transform 180ms var(--ease-out), visibility 0s; /* open */
+}
+.lang-menu.instant .lang-list { transition: none; }
+.lang-option {
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 14px;
+  font-size: 14px; font-weight: 500; color: var(--text); cursor: pointer; user-select: none;
+}
+.lang-option .lang-flag { display: inline-flex; }
+.lang-option.active { background: #eceef1; }
+.lang-option[aria-selected='true'] { color: var(--accent-ink); font-weight: 600; }
+.lang-check { width: 14px; height: 14px; margin-left: auto; color: var(--accent-ink); opacity: 0; }
+.lang-option[aria-selected='true'] .lang-check { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .lang-list, .lang-menu.open .lang-list { transform: none; }
+}
+#check-text {
+  flex: 1; margin: 6px; border: 0; border-radius: 20px; resize: none; padding: 16px 18px;
+  font-size: 16px; line-height: 1.75; outline: none; min-height: 260px; background: #fff;
+  box-shadow: 0 0 0 1px rgba(40, 20, 60, .08);
+}
+#check-text:focus { box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px rgba(0, 185, 242, .22); }
+
+.score {
+  display: inline-grid; place-items: center; min-width: 44px; height: 40px; padding: 0 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; background: var(--pill); box-shadow: var(--pill-shadow);
+}
+.score .bad { color: var(--text); }
+.score .good { color: var(--accent-ink); }
+
+.checker-preview {
+  margin: 6px; padding: 16px 18px; border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px rgba(40, 20, 60, .05);
+  flex: 1; font-size: 16px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 260px;
+}
+.hit {
+  color: var(--c); font-weight: 600; border-radius: 5px; padding: 0 1px; cursor: help;
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--c) 60%, transparent);
+}
+.hit.zero { display: inline-block; width: 3px; height: 1.05em; background: var(--c); box-shadow: none; vertical-align: -2px; margin: 0 1px; border-radius: 2px; }
+.hit.active { background: color-mix(in srgb, var(--c) 30%, transparent); }
+
+/* Issue card: pops up from a mark in the preview */
+.checker-output, .demo { position: relative; }
+.issue-pop {
+  position: absolute; z-index: 20; left: 0; top: 0; width: 260px; padding: 11px 13px 12px;
+  border-radius: 16px; background: #fff; pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(20, 30, 40, .08), 0 12px 32px rgba(20, 30, 40, .14), 0 2px 6px rgba(20, 30, 40, .06);
+  opacity: 0; transform: translateY(4px) scale(.97); transform-origin: var(--ox, 50%) top;
+  transition: opacity 150ms ease, transform 200ms var(--ease-out);
+}
+.issue-pop.above { transform: translateY(-4px) scale(.97); transform-origin: var(--ox, 50%) bottom; }
+.issue-pop.show { opacity: 1; transform: none; }
+.pop-head { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text); }
+.pop-head .cat { width: 20px; height: 20px; border-radius: 6px; font-size: 12px; }
+.pop-head .lift-q { font-size: 15px; transform: translateY(-3px); }
+.pop-diff { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 9px 0 7px; font-size: 19px; line-height: 1.4; }
+.pop-diff del, .pop-diff ins { min-width: 30px; border-radius: 7px; padding: 1px 7px; text-align: center; text-decoration: none; }
+.pop-diff del { color: #d23a3a; background: #ffe5e5; text-decoration: line-through; text-decoration-color: rgba(210, 58, 58, .6); }
+/* the fix in its rule's color (darkened so it reads on the tint); mistakes stay red */
+.pop-diff ins { color: color-mix(in srgb, var(--c) 72%, #000); background: color-mix(in srgb, var(--c) 16%, #fff); font-weight: 600; }
+.pop-why { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+/* a space, made visible as a small bracket */
+.wsm { display: inline-block; width: 6px; height: 7px; margin: 0 1px; border: 1.5px solid currentColor; border-top: 0; border-radius: 0 0 2px 2px; opacity: .75; vertical-align: 0; }
+.wsm.thin { width: 3px; }
+.hit:focus-visible { outline: 2px solid var(--c); outline-offset: 1px; }
+/* a demo mark that's been tapped open (touch screens) */
+.mark.tapped { background: rgba(229, 72, 77, .28); }
+.swap.tapped .new { background: color-mix(in srgb, var(--c) 38%, transparent); }
+@media (hover: none) { .demo [data-k] { cursor: pointer; } }
+@media (prefers-reduced-motion: reduce) {
+  .issue-pop, .issue-pop.above { transform: none; }
+}
+
+/* ---------- Install ---------- */
+.install-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; max-width: 620px; margin: 0 auto; }
+.install-grid .code-block code { flex: 1; }
+
+/* ---------- Footer ---------- */
+.colophon { max-width: var(--measure); margin: 72px auto 0; padding: 0 var(--pad) 48px; color: var(--faint); font-size: 13px; text-align: center; }
+.colophon p { margin: 0; }
+.colophon a { color: var(--accent-ink); text-decoration: none; font-weight: 600; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+  background: rgba(255, 255, 255, .85); backdrop-filter: blur(14px); color: var(--text); font-weight: 600;
+  padding: 10px 18px; border-radius: 999px; font-size: 13px; box-shadow: var(--shadow); z-index: 30;
+  transition: opacity 150ms ease, transform 150ms var(--ease-out); /* exit: quick */
+}
+.toast.on { opacity: 1; transform: translate(-50%, 0); transition-duration: 250ms; /* enter */ }
+
+@media (max-width: 760px) {
+  .demo, .checker { grid-template-columns: minmax(0, 1fr); }
+  /* stacked on phones: each panel lays out on its own again */
+  .masthead-nav a { padding: 9px 12px; }
+  .hero { padding-top: 48px; }
+}
+/* The rule colours need about 510px on one line; narrower than that they stack in a tidy 2 × 2 grid
+   instead of wrapping three and a straggler */
+@media (max-width: 600px) {
+  .legend { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; gap: 12px 26px; }
+}
+/* Phones: the header keeps one line; the links tighten and the GitHub button gets smaller */
+@media (max-width: 480px) {
+  .masthead-inner { gap: 0; }
+  .wordmark { padding-right: 6px; font-size: 15px; gap: 8px; }
+  .masthead-nav { gap: 0; }
+  .masthead-nav a { padding: 8px 7px; font-size: 13px; }
+  .gh { width: 34px; height: 34px; margin-left: 4px; }
+  .gh svg { width: 17px; height: 17px; }
+  .install-line, .code-block { padding-left: 16px; }
+  .install-line code, .code-block code { font-size: 12.5px; }
+  /* the two hero buttons stack at the same width */
+  .hero-actions { flex-direction: column; align-items: center; }
+  .cta, .cta-quiet { justify-content: center; width: min(100%, 240px); }
+  /* the install commands scroll sideways: fade the end so it's clear there's more */
+  .install-grid .code-block code { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+}
+@media (max-width: 360px) {
+  .masthead-nav a[href="#demo"] { display: none; }
+}
+/* Press feedback on everything pressable */
+.copy:active, .locale-btn:active, .ctl:active, .wordmark:active, .cta:active, .cta-quiet:active, .gh:active { transform: scale(0.97); }
+
+/* Hover only where there is a real pointer: taps on touch screens don't stick */
+@media (hover: hover) and (pointer: fine) {
+  .masthead-nav a:hover { color: var(--text); }
+  .gh:hover { box-shadow: var(--pill-shadow-hover); }
+  .ctl:not(.primary):hover, .lang-trigger:hover, .copy.quiet:hover { box-shadow: var(--pill-shadow-hover); }
+  .copy.quiet:hover { filter: none; }
+  /* Language switch: the label darkens and the flag ball grows a little */
+  .locale-switch .locale-btn:not([aria-selected='true']):hover { color: var(--text); }
+  .locale-switch .locale-btn:not([aria-selected='true']):hover .flag-ball { transform: scale(1.18); }
+  .copy:hover { filter: brightness(1.06); }
+}
+
+/* One entrance for the intro, staggered, first visit only */
+.hero-title, .lede, .hero-actions { animation: enter 600ms var(--ease-out) both; }
+.lede { animation-delay: 60ms; }
+.hero-actions { animation-delay: 140ms; }
+@keyframes enter { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+
+/* Reduced motion: fewer and gentler, not zero. Keep fades, drop movement. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-title, .lede, .hero-actions { animation-name: fade; }
+  .copy:active, .locale-btn:active, .ctl:active, .wordmark:active, .cta:active, .cta-quiet:active { transform: none; }
+  html { scroll-behavior: auto; }
+}
+@keyframes fade { from { opacity: 0; } }
+
+/* ---------- Hero actions ---------- */
+.hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.cta, .cta-quiet {
+  display: inline-flex; align-items: center; padding: 13px 24px; border-radius: 999px;
+  font-size: 15px; font-weight: 600; text-decoration: none; transition: transform 160ms var(--ease-out), filter 200ms ease, box-shadow 200ms ease;
+}
+.cta { color: #fff; background: var(--gloss); box-shadow: var(--gloss-shadow); }
+.cta-quiet { color: var(--text); background: var(--pill); box-shadow: var(--pill-shadow); }
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover { filter: brightness(1.06); }
+  .cta-quiet:hover { box-shadow: var(--pill-shadow-hover); }
+}
+
+/* ---------- Secondary install ---------- */
+.alt-install { margin-top: 10px; }
+.alt-install summary { text-align: center; }
+.alt-install summary { cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 500; padding: 4px 6px; list-style: none; }
+.alt-install summary::-webkit-details-marker { display: none; }
+.alt-install summary::before { content: '›'; display: inline-block; margin-right: 8px; transition: transform 200ms var(--ease-out); }
+.alt-install[open] summary::before { transform: rotate(90deg); }
+.alt-install .code-block { margin-top: 8px; }
+.copy.quiet { color: var(--text); background: var(--pill); box-shadow: var(--pill-shadow); }
+
+/* ---------- Hover explanations ---------- */
+[data-tip]::after {
+  content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 10px); z-index: 10;
+  width: max-content; max-width: 240px; padding: 7px 11px; border-radius: 12px;
+  background: rgba(20, 18, 22, .92); color: #fff; font: 500 12.5px/1.4 var(--font); text-align: left; white-space: normal;
+  text-decoration: none; letter-spacing: 0;
+  opacity: 0; transform: translateX(-50%) translateY(3px) scale(.97); transform-origin: 50% 100%; pointer-events: none;
+  transition: opacity 125ms var(--ease-out), transform 125ms var(--ease-out);
+}
+[data-tip='']::after { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  [data-tip]:hover::after { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+/* ---------- Keyboard focus ---------- */
+:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+#check-text:focus-visible { outline: none; }
+
+/* Allo turns a typed -> into an arrow on its own (contextual ligature, clig). Text that shows what was
+   typed (the Before card, the input, the checker preview, the "from" side of a fix) must show the raw characters. */
+.before .app-val, #check-text, .checker-preview, .swap .old, code, [data-tip]::after {
+  font-variant-ligatures: none;
+}
+
+/* ---------- Glass reflection ---------- */
+/* Glossy surfaces glow from inside their edge, like light caught in a glass marble.
+   The glow gathers on the side the cursor is on; with the cursor in the middle, it lines every edge evenly.
+   app.js sets --nx/--ny (-1 to 1, the pointer's direction from the center)
+   and toggles .lit. */
+@property --nx { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --ny { syntax: '<number>'; inherits: true; initial-value: 0; }
+.cta, .cta-quiet, .copy, .ctl, .lang-trigger, .wm-tile { position: relative; isolation: isolate; }
+.cta::before, .cta-quiet::before, .copy::before, .ctl::before, .lang-trigger::before, .wm-tile::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  /* a soft glow that bleeds inward from the edge; the offset pushes it toward the cursor's side,
+     and with no offset (cursor in the middle) it lines every edge evenly */
+  box-shadow:
+    inset calc(var(--nx) * -7px) calc(var(--ny) * -5px) 10px -2px rgba(255, 255, 255, .85),
+    inset calc(var(--nx) * -2px) calc(var(--ny) * -2px) 2px -1px rgba(255, 255, 255, .7);
+  opacity: 0;
+  transition: --nx 320ms var(--ease-out), --ny 320ms var(--ease-out), opacity 260ms ease;
+}
+.lit::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .cta::before, .cta-quiet::before, .copy::before, .ctl::before, .lang-trigger::before, .wm-tile::before { transition: opacity 260ms ease; }
+}
+
+/* ---------- Flags ---------- */
+/* Each flag fills a small glossy sphere: a shine on top, a soft glow underneath, darker toward the rim. */
+.flag-ball {
+  position: relative; display: inline-block; flex: none; width: 18px; height: 18px; border-radius: 50%; overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0, 30, 60, .18);
+  transition: transform 250ms var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) { .flag-ball { transition: none; } }
+.flag-ball::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(42% 26% at 50% 13%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 100%),
+    radial-gradient(70% 40% at 50% 105%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0)),
+    radial-gradient(circle at 50% 40%, rgba(0, 0, 0, 0) 52%, rgba(0, 20, 40, .38) 100%);
+}
+.f-de { background: linear-gradient(#111 0 33.4%, #dd0000 0 66.7%, #ffce00 0); }
+.f-fr { background: linear-gradient(90deg, #0055a4 0 33.4%, #fff 0 66.7%, #ef4135 0); }
+.f-it { background: linear-gradient(90deg, #009246 0 33.4%, #fff 0 66.7%, #ce2b37 0); }
+.f-es { background: linear-gradient(#aa151b 0 25%, #f1bf00 0 75%, #aa151b 0); }
+.f-ch { background: linear-gradient(#fff, #fff) center / 20% 58% no-repeat, linear-gradient(#fff, #fff) center / 58% 20% no-repeat, #d52b1e; }
+.f-us { background: linear-gradient(#3c3b6e, #3c3b6e) 0 0 / 48% 54% no-repeat, repeating-linear-gradient(#b22234 0 7.7%, #fff 0 15.4%); }
+.f-uk {
+  background:
+    linear-gradient(#c8102e, #c8102e) center / 100% 13% no-repeat,
+    linear-gradient(#c8102e, #c8102e) center / 13% 100% no-repeat,
+    linear-gradient(#fff, #fff) center / 100% 24% no-repeat,
+    linear-gradient(#fff, #fff) center / 24% 100% no-repeat,
+    linear-gradient(45deg, transparent 45%, #c8102e 45% 50%, #fff 50% 55%, transparent 55%),
+    linear-gradient(-45deg, transparent 45%, #c8102e 45% 50%, #fff 50% 55%, transparent 55%),
+    #012169;
+}
+/* „ and ␣ sit on the baseline; lift them so they look centered in the tile */
+.lift-q { display: block; font-size: 17px; transform: translateY(-4px); }
+.lift-s { display: block; transform: translateY(-3px); }
+
+/* ---------- Scrollbars ---------- */
+/* Thin rounded thumbs on a clear track for the checker's scroll areas, inset from the rounded corners */
+#check-text::-webkit-scrollbar, .checker-preview::-webkit-scrollbar, .lang-list::-webkit-scrollbar { width: 12px; height: 12px; }
+#check-text::-webkit-scrollbar-track, .checker-preview::-webkit-scrollbar-track, .lang-list::-webkit-scrollbar-track { background: transparent; margin: 14px 0; }
+#check-text::-webkit-scrollbar-thumb, .checker-preview::-webkit-scrollbar-thumb, .lang-list::-webkit-scrollbar-thumb {
+  border: 4px solid transparent; border-radius: 999px; background: rgba(20, 30, 40, .16) padding-box;
+}
+#check-text::-webkit-scrollbar-thumb:hover, .checker-preview::-webkit-scrollbar-thumb:hover, .lang-list::-webkit-scrollbar-thumb:hover { background-color: rgba(20, 30, 40, .32); }
+#check-text::-webkit-scrollbar-corner { background: transparent; }
+/* Firefox has no scrollbar pseudo-elements: use its thin scrollbar in the same colors */
+@supports not selector(::-webkit-scrollbar) {
+  #check-text, .checker-preview, .lang-list { scrollbar-width: thin; scrollbar-color: rgba(20, 30, 40, .22) transparent; }
+}

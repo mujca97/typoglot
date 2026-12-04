@@ -1,0 +1,207 @@
+#!/usr/bin/env node
+// microtypo — check and fix microtypography in websites and apps.
+import { readFileSync, writeFileSync, statSync, readdirSync, existsSync } from 'node:fs';
+import { join, relative, resolve, dirname } from 'node:path';
+import { checkFile, fixFile, check, fix } from '../engine/index.js';
+import { LOCALE_IDS, resolveLocale, getLocale, resolveQuoteStyle } from '../engine/locales.js';
+import { visible } from '../engine/chars.js';
+
+const HELP = `microtypo — microtypography for websites and apps
+
+Usage
+  microtypo check [paths…]      report issues (exit 1 if any error or warning)
+  microtypo fix [paths…]        fix what is safe to fix, report the rest
+  microtypo text "<text>"       check a string (use with --locale)
+
+Options
+  --locale <id>     ${LOCALE_IDS.join(', ')} (default: from the file path, <html lang>, or .microtypo.json)
+  --quotes <style>  quote style to enforce, e.g. "«»" or "“”" (default: .microtypo.json, else the style
+                    used most in each file, else the language default)
+  --json            machine-readable output
+  --no-code         skip code checks (hardcoded prices, dates, toFixed …)
+  --quiet           only print files with issues
+  --min <level>     lowest severity to report: error | warning | info (default: warning)
+
+Locales are read from paths like locales/de/…, de-CH.json, fr.lproj/, values-en-rGB/, app_de.arb.
+A .microtypo.json with { "locale": "de-DE" } sets the default for files without one, and
+{ "quotes": { "it-IT": "“”", "es-ES": "«»" } } picks the quote style per language.`;
+
+const SEV = { error: 0, warning: 1, info: 2 };
+const IGNORE_DIRS = new Set(['node_modules', '.git', 'dist', 'build', '.next', '.nuxt', '.svelte-kit', 'out', 'coverage', 'Pods', 'DerivedData', '.dart_tool', 'vendor', '.turbo', '.vercel']);
+
+function parseArgs(argv) {
+  const args = { _: [], json: false, code: true, quiet: false, min: 'warning' };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--json') args.json = true;
+    else if (a === '--no-code') args.code = false;
+    else if (a === '--quiet') args.quiet = true;
+    else if (a === '--locale') args.locale = argv[++i];
+    else if (a === '--min') args.min = argv[++i];
+    else if (a === '--quotes') args.quotes = argv[++i];
+    else if (a === '-h' || a === '--help') args.help = true;
+    else args._.push(a);
+  }
+  return args;
+}
+
+function findConfig(start) {
+  let dir = resolve(start);
+  for (;;) {
+    const f = join(dir, '.microtypo.json');
+    if (existsSync(f)) return JSON.parse(readFileSync(f, 'utf8'));
+    const up = dirname(dir);
+    if (up === dir) return {};
+    dir = up;
+  }
+}
+
+/** Fail early, with a readable message, on a quote style a locale doesn't use. */
+function validateQuotes(quotes, locales) {
+  if (!quotes) return;
+  try {
+    if (typeof quotes === 'string') {
+      for (const id of locales) resolveQuoteStyle(getLocale(id), quotes);
+    } else {
+      for (const [id, style] of Object.entries(quotes)) {
+        const locale = resolveLocale(id);
+        if (!locale) throw new Error(`"${id}" in "quotes" is not a supported locale: ${LOCALE_IDS.join(', ')}`);
+        resolveQuoteStyle(getLocale(locale), style);
+      }
+    }
+  } catch (e) {
+    console.error(`microtypo: ${e.message}`);
+    process.exit(2);
+  }
+}
+
+function* walk(p) {
+  const st = statSync(p);
+  if (st.isFile()) {
+    yield p;
+    return;
+  }
+  for (const name of readdirSync(p)) {
+    if (IGNORE_DIRS.has(name) || name.startsWith('.')) continue;
+    yield* walk(join(p, name));
+  }
+}
+
+const color = process.stdout.isTTY && !process.env.NO_COLOR;
+const c = (code, s) => (color ? `\x1b[${code}m${s}\x1b[0m` : s);
+const sevLabel = { error: c(31, 'error  '), warning: c(33, 'warning'), info: c(36, 'info   ') };
+
+function printIssue(file, i) {
+  const loc = c(2, `${file}:${i.line}:${i.column}`);
+  const change = i.replacement != null ? `  ${c(31, visible(i.found))} → ${c(32, visible(i.replacement))}` : `  ${c(2, visible(i.found).slice(0, 60))}`;
+  console.log(`${loc}  ${sevLabel[i.severity]}  ${i.message}${change}  ${c(2, i.rule)}`);
+}
+
+function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const [cmd, ...rest] = args._;
+  if (args.help || !cmd) {
+    console.log(HELP);
+    process.exit(cmd || args.help ? 0 : 2);
+  }
+
+  if (cmd === 'text') {
+    const locale = resolveLocale(args.locale);
+    if (!locale) {
+      console.error(`Give a supported --locale: ${LOCALE_IDS.join(', ')}`);
+      process.exit(2);
+    }
+    const input = rest.join(' ');
+    const quotes = args.quotes ?? findConfig(process.cwd()).quotes;
+    validateQuotes(args.quotes, [locale]);
+    validateQuotes(typeof quotes === 'object' ? quotes : null, []);
+    const opts = { quotes };
+    const r = fix(input, locale, opts);
+    if (args.json) console.log(JSON.stringify({ locale, input, output: r.text, issues: check(input, locale, opts) }, null, 2));
+    else {
+      console.log(r.text);
+      for (const i of check(input, locale, opts)) console.log(c(2, `  ${i.severity}: ${i.message}  ${visible(i.found)} → ${visible(i.replacement ?? '')}`));
+    }
+    return;
+  }
+
+  if (cmd !== 'check' && cmd !== 'fix') {
+    console.error(`Unknown command "${cmd}".\n\n${HELP}`);
+    process.exit(2);
+  }
+
+  const paths = rest.length ? rest : ['.'];
+  const config = findConfig(process.cwd());
+  const quotes = args.quotes ?? config.quotes;
+  if (typeof quotes === 'object') validateQuotes(quotes, []);
+  const min = SEV[args.min] ?? 1;
+  const results = [];
+  let errors = 0;
+  let warnings = 0;
+  let fixed = 0;
+
+  for (const root of paths) {
+    if (!existsSync(root)) {
+      console.error(`Not found: ${root}`);
+      process.exitCode = 2;
+      continue;
+    }
+    for (const file of walk(root)) {
+      let source;
+      try {
+        source = readFileSync(file, 'utf8');
+      } catch {
+        continue;
+      }
+      const rel = relative(process.cwd(), file) || file;
+      const options = { locale: args.locale, code: args.code, disable: config.disable, quotes };
+      // Default locale from config only when the path doesn't name one.
+      const probe = checkFile(source, file, { ...options, locale: args.locale });
+      if (!args.locale && !probe.locale && config.locale) options.locale = config.locale;
+
+      let issues;
+      let skipped;
+      let locale;
+      if (cmd === 'fix') {
+        const r = fixFile(source, file, options);
+        if (r.output !== source) writeFileSync(file, r.output);
+        fixed += r.applied;
+        issues = r.remaining;
+        skipped = r.skipped;
+        locale = r.locale;
+      } else {
+        const r = options.locale === args.locale ? probe : checkFile(source, file, options);
+        issues = r.issues;
+        skipped = r.skipped;
+        locale = r.locale;
+      }
+      if (skipped === 'not a text, translation or source file') continue;
+      issues = issues.filter((i) => SEV[i.severity] <= min);
+      errors += issues.filter((i) => i.severity === 'error').length;
+      warnings += issues.filter((i) => i.severity === 'warning').length;
+      results.push({ file: rel, locale, skipped, issues });
+      if (!args.json) {
+        if (skipped && !issues.length) {
+          if (!args.quiet && explicitlyNamed(file, paths)) console.log(c(2, `${rel}: skipped, ${skipped}`));
+          continue;
+        }
+        for (const i of issues) printIssue(rel, i);
+      }
+    }
+  }
+
+  if (args.json) {
+    console.log(JSON.stringify({ errors, warnings, fixed, files: results.filter((r) => r.issues.length || r.skipped) }, null, 2));
+  } else {
+    const checked = results.filter((r) => !r.skipped || r.issues.length).length;
+    const summary = cmd === 'fix' ? `${fixed} fixed, ` : '';
+    console.log(c(1, `\n${summary}${errors} errors, ${warnings} warnings in ${checked} file${checked === 1 ? '' : 's'}`));
+  }
+  if (errors + warnings > 0 && cmd === 'check') process.exitCode = 1;
+}
+
+function explicitlyNamed(file, paths) {
+  return paths.some((p) => resolve(p) === resolve(file));
+}
+
+main();

@@ -1,0 +1,7 @@
+{
+  "name": "microtypo",
+  "version": "0.1.0",
+  "description": "Microtypography for websites and apps in German, Swiss German, US/UK English, French, Spanish and Italian. Fixes quotes, dashes, prices, numbers and spacing in translation files, and flags hardcoded number and date formatting in code.",
+  "keywords": ["typography", "i18n", "localization", "l10n", "quotes", "dashes", "intl"],
+  "license": "MIT"
+}

@@ -1,0 +1,75 @@
+# microtypo
+
+Microtypography for websites and apps, in German (de-DE), Swiss German (de-CH), US and UK English, French, Spanish (es-ES) and Italian (it-IT). It works as a Claude Code skill, a plugin with a hook, a CLI, and a web page, all running the same engine.
+
+Try it in your browser: **https://mujca97.github.io/microtypo/**
+
+```
+Poster "Swiss Style" - 50x70 cm      →  de-DE  Poster „Swiss Style“ – 50 × 70 cm
+Total: 1299.00 CHF                   →  de-CH  Total: CHF 1’299.00
+Questions? Write us - we reply...    →  en-US  Questions? Write us—we reply…
+Commande confirmée!                  →  fr-FR  Commande confirmée !
+Preguntas? Escríbenos - respondemos  →  es-ES  ¿Preguntas? Escríbenos —respondemos
+E' pronto perche' funziona          →  it-IT  È pronto perché funziona
+```
+
+## What it does
+
+- **Fixes text** in translation and content files: quotation marks, apostrophes, dashes, ranges, ellipses, minus and multiplication signs, prices, decimal separators, percent signs, no-break spaces, German abbreviations, ß in capitals and in Swiss German, Mr./Mr in US and British English, French and Spanish ordinals (2e, 2.º), French spacing before `; : ! ?`, Spanish ¿ ¡ and raya, and Italian accents typed as apostrophes.
+- **Leaves everything else alone:** keys, placeholders (`{name}`, `{{count}}`, `%s`, `%1$d`, `%@`, ICU), HTML tags, URLs, code and escapes. JSON, YAML and XML stay valid.
+- **Flags code** that formats prices, percentages and dates by hand (JS/TS, Swift, Kotlin/Java, Dart), and points to `Intl.NumberFormat`, `formatted()`, `NumberFormat` and similar.
+
+The supported formats are JSON, ARB, YAML, Apple `.strings`, Android `strings.xml`, gettext `.po`, XLIFF, HTML, JSX/TSX/Vue/Svelte/Astro, Markdown/MDX and plain text. The locale is read from the path (`locales/de/…`, `de-CH.json`, `fr.lproj/`, `values-en-rGB/`, `app_de.arb`), from `<html lang>`, from front matter, or from `.microtypo.json`.
+
+## Use it
+
+```bash
+# Claude Code plugin: the skill, plus a hook that checks every file Claude edits
+/plugin marketplace add mujca97/microtypo
+/plugin install microtypo@microtypo
+
+# Skill only
+npx skills add mujca97/microtypo
+
+# CLI (Node 18+)
+node skills/microtypo/scripts/microtypo.js check src/locales
+node skills/microtypo/scripts/microtypo.js fix src/locales
+node skills/microtypo/scripts/microtypo.js text --locale fr-FR "Total: 1299.00 EUR"
+```
+
+`check` exits with 1 when it finds errors or warnings, so it can run in CI. For files whose path names no locale, add `.microtypo.json`:
+
+```json
+{
+  "locale": "de-DE",
+  "quotes": { "it-IT": "“”", "es-ES": "«»" },
+  "disable": ["fractions"],
+  "hook": true
+}
+```
+
+`quotes` picks the quotation-mark style where a language has more than one correct style. Without it, each file keeps the style it already uses most (Spanish and Italian default to “ ”). Mixing styles in one file is reported either way.
+
+## Project layout
+
+```
+skills/microtypo/
+  SKILL.md              the skill: workflow and rules for Claude
+  references/locales.md the reasoning per locale
+  engine/               rules, locales, file adapters, code checks (no dependencies)
+  scripts/microtypo.js  CLI
+  scripts/hook.js       PostToolUse hook
+hooks/hooks.json        plugin hook registration
+.claude-plugin/         plugin and marketplace manifests
+site/                   showcase and checker page (imports the engine directly)
+test/                   node:test suite
+```
+
+## Develop
+
+```bash
+npm test          # node --test
+npm run site      # http://localhost:4321
+```
+
+The rules and examples are our own. The idea came from a German-language typography handbook.

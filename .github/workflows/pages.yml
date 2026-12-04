@@ -1,0 +1,51 @@
+# Publishes the showcase and checker in site/ to GitHub Pages.
+# The page imports the engine from ../skills/microtypo/engine; Pages serves only one folder,
+# so the engine is copied next to the page and the import is pointed at the copy.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bundle the page with the engine
+        run: |
+          mkdir _site
+          cp -R site/. _site/
+          cp -R skills/microtypo/engine _site/engine
+          sed -i "s#'../skills/microtypo/engine/index.js'#'./engine/index.js'#" _site/app.js
+          grep -q "'./engine/index.js'" _site/app.js
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

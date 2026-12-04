@@ -1,0 +1,5 @@
+<resources>
+    <string name="title">Commande confirm&#233;e!</string>
+    <string name="apostrophe">L\'offre \"spéciale\"</string>
+    <string name="url" translatable="false">https://example.com</string>
+</resources>

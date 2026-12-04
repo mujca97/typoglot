@@ -1,0 +1,98 @@
+import { check, fix, preferredQuotes } from './engine.js';
+import { adapterFor, segmentsFor } from './adapters.js';
+import { checkCode, codeChecksFor } from './code-checks.js';
+import { detectLocaleFromPath, detectLocaleFromHtml, detectLocaleFromFrontMatter } from './detect-locale.js';
+import { resolveLocale } from './locales.js';
+
+function lineCol(source, offset) {
+  let line = 1;
+  let last = -1;
+  for (let i = 0; i < offset; i++) if (source.charCodeAt(i) === 10) ((line += 1), (last = i));
+  return { line, column: offset - last };
+}
+
+/**
+ * Work out what to do with a file: which adapter, which locale, whether to run code checks.
+ * @returns {{ adapter: string|null, locale: string|null, localeSource: string|null, code: boolean, skip?: string }}
+ */
+export function plan(filePath, source, forcedLocale) {
+  const adapter = adapterFor(filePath);
+  const code = !!codeChecksFor(filePath);
+  let locale = null;
+  let localeSource = null;
+  if (forcedLocale) {
+    locale = resolveLocale(forcedLocale);
+    localeSource = 'option';
+  } else {
+    const found =
+      detectLocaleFromPath(filePath) ||
+      (adapter === 'html' && detectLocaleFromHtml(source)) ||
+      (adapter === 'markdown' && detectLocaleFromFrontMatter(source)) ||
+      null;
+    if (found) ((locale = found.locale), (localeSource = found.source));
+  }
+  if (!adapter && !code) return { adapter, locale, localeSource, code, skip: 'not a text, translation or source file' };
+  return { adapter, locale, localeSource, code };
+}
+
+function fileQuotes(decoded, locale, options) {
+  if (options.disable?.includes('quotes')) return options.quotes;
+  return preferredQuotes(decoded.map((d) => d.text), locale, options);
+}
+
+/**
+ * Check one file. Text issues need a locale; code issues don't.
+ * @returns {{ locale: string|null, issues: object[], skipped?: string }}
+ */
+export function checkFile(source, filePath, options = {}) {
+  const p = plan(filePath, source, options.locale);
+  if (p.skip) return { locale: null, issues: [], skipped: p.skip };
+  const issues = [];
+  let skipped;
+  // JSX/TSX/Vue have both UI text and code.
+  if (p.adapter && p.locale) {
+    const decoded = segmentsFor(p.adapter, source).map((s) => ({ s, ...s.decode(source.slice(s.start, s.end)) }));
+    // All strings of a file share one quote style.
+    const opts = { ...options, quotes: fileQuotes(decoded, p.locale, options) };
+    for (const { s, text, map } of decoded) {
+      for (const i of check(text, p.locale, opts)) {
+        const start = s.start + map[i.start];
+        const end = s.start + map[i.end];
+        issues.push({ ...i, start, end, ...lineCol(source, start) });
+      }
+    }
+  } else if (p.adapter && !p.code) {
+    skipped = p.localeSource ? `locale "${p.localeSource}" is not supported yet` : 'no locale found in the path (use --locale)';
+  }
+  if (p.code && options.code !== false) {
+    for (const i of checkCode(source, filePath)) issues.push({ ...i, ...lineCol(source, i.start) });
+  }
+  issues.sort((a, b) => a.start - b.start);
+  return { locale: p.locale, issues, skipped };
+}
+
+/**
+ * Fix one file. Only text segments change; code is reported, never rewritten.
+ * @returns {{ locale: string|null, output: string, applied: number, remaining: object[], skipped?: string }}
+ */
+export function fixFile(source, filePath, options = {}) {
+  const p = plan(filePath, source, options.locale);
+  if (p.skip || !p.adapter || !p.locale) {
+    const r = checkFile(source, filePath, options);
+    return { locale: r.locale, output: source, applied: 0, remaining: r.issues, skipped: r.skipped };
+  }
+  let output = source;
+  let applied = 0;
+  const decoded = segmentsFor(p.adapter, source)
+    .sort((a, b) => b.start - a.start)
+    .map((s) => ({ s, text: s.decode(source.slice(s.start, s.end)).text }));
+  const opts = { ...options, quotes: fileQuotes(decoded, p.locale, options) };
+  for (const { s, text } of decoded) {
+    const r = fix(text, p.locale, opts);
+    if (r.text === text) continue;
+    applied += r.applied.length;
+    output = output.slice(0, s.start) + s.encode(r.text) + output.slice(s.end);
+  }
+  const after = checkFile(output, filePath, options);
+  return { locale: p.locale, output, applied, remaining: after.issues };
+}

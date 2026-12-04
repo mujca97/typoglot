@@ -1,0 +1,17 @@
+{
+  "description": "Check microtypography (quotes, dashes, numbers, prices, spacing) after Claude edits translation, content or UI files.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/skills/microtypo/scripts/hook.js\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
