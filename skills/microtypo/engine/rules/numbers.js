@@ -32,8 +32,17 @@ export function parseAmount(raw) {
   return { value: Number(`${digits}.${frac || 0}`), decimals: frac.length };
 }
 
+/**
+ * Intl.NumberFormat, with the result made typographic. Newer CLDR data writes the Swiss thousands
+ * separator as a typewriter apostrophe (1'299.00), older data as ’ (1’299.00). The apostrophe rule
+ * would turn ' into ’ after us and this rule would ask for ' again, so always give ’.
+ */
+function formatNumber(value, localeId, options) {
+  return new Intl.NumberFormat(localeId, options).format(value).replace(/'/g, '’');
+}
+
 function formatCurrency(value, decimals, currency, localeId) {
-  return new Intl.NumberFormat(localeId, { style: 'currency', currency, minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value);
+  return formatNumber(value, localeId, { style: 'currency', currency, minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
 
 export const currency = {
@@ -97,7 +106,7 @@ export const decimalSeparator = {
     for (const m of text.matchAll(mixed)) {
       const p = parseAmount(m[0]);
       if (!p) continue;
-      const want = new Intl.NumberFormat(locale.id, { minimumFractionDigits: p.decimals, maximumFractionDigits: p.decimals }).format(p.value);
+      const want = formatNumber(p.value, locale.id, { minimumFractionDigits: p.decimals, maximumFractionDigits: p.decimals });
       issues.push({ start: m.index, end: m.index + m[0].length, replacement: want, message: `Write this number as ${want} in ${locale.name}.` });
     }
     return issues;

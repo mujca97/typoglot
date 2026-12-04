@@ -197,3 +197,19 @@ test('quote style: mixing styles is flagged, the majority wins', () => {
   // A single accepted style is never a "mix".
   assert.equal(check('„Hallo“ und »Welt«', 'de-DE', { quotes: '„“' }).length, 2);
 });
+
+test('Swiss prices stay stable whichever apostrophe the ICU data uses', () => {
+  // Newer CLDR writes 1'299.00 with a typewriter apostrophe, older data 1’299.00.
+  const Real = Intl.NumberFormat;
+  Intl.NumberFormat = function (...args) {
+    const f = new Real(...args);
+    return { format: (v) => f.format(v).replace(/’/g, "'") };
+  };
+  try {
+    const once = fix('Total: 1299.00 CHF', 'de-CH').text;
+    assert.equal(once, `Total: CHF${NB}1’299.00`);
+    assert.equal(check(once, 'de-CH').filter((i) => i.fixable).length, 0);
+  } finally {
+    Intl.NumberFormat = Real;
+  }
+});
