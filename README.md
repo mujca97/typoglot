@@ -103,5 +103,3 @@ test/                   node:test suite
 npm test          # node --test
 npm run site      # http://localhost:4321
 ```
-
-The rules and examples are our own. The idea came from a German-language typography handbook.
