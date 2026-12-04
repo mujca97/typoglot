@@ -73,26 +73,33 @@ export function checkFile(source, filePath, options = {}) {
 
 /**
  * Fix one file. Only text segments change; code is reported, never rewritten.
- * @returns {{ locale: string|null, output: string, applied: number, remaining: object[], skipped?: string }}
+ * @returns {{ locale: string|null, output: string, applied: number, changes: object[], remaining: object[], skipped?: string }}
+ * `changes` lists every fix made: rule, message, found → replacement and the line in the original.
  */
 export function fixFile(source, filePath, options = {}) {
   const p = plan(filePath, source, options.locale);
   if (p.skip || !p.adapter || !p.locale) {
     const r = checkFile(source, filePath, options);
-    return { locale: r.locale, output: source, applied: 0, remaining: r.issues, skipped: r.skipped };
+    return { locale: r.locale, output: source, applied: 0, changes: [], remaining: r.issues, skipped: r.skipped };
   }
   let output = source;
-  let applied = 0;
+  const changes = [];
   const decoded = segmentsFor(p.adapter, source)
     .sort((a, b) => b.start - a.start)
-    .map((s) => ({ s, text: s.decode(source.slice(s.start, s.end)).text }));
+    .map((s) => ({ s, ...s.decode(source.slice(s.start, s.end)) }));
   const opts = { ...options, quotes: fileQuotes(decoded, p.locale, options) };
-  for (const { s, text } of decoded) {
+  for (const { s, text, map } of decoded) {
     const r = fix(text, p.locale, opts);
     if (r.text === text) continue;
-    applied += r.applied.length;
+    // Later passes work on already-fixed text, so their offsets are close, not exact: clamp them.
+    const at = (i) => s.start + map[Math.min(i, map.length - 1)];
+    for (const i of r.applied) {
+      const { line } = lineCol(source, at(i.start));
+      changes.push({ rule: i.rule, category: i.category, message: i.message, found: i.found, replacement: i.replacement, line });
+    }
     output = output.slice(0, s.start) + s.encode(r.text) + output.slice(s.end);
   }
+  changes.sort((a, b) => a.line - b.line);
   const after = checkFile(output, filePath, options);
-  return { locale: p.locale, output, applied, remaining: after.issues };
+  return { locale: p.locale, output, applied: changes.length, changes, remaining: after.issues };
 }

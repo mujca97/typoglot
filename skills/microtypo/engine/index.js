@@ -6,3 +6,4 @@ export { RULES, CATEGORIES, rulesFor } from './rules/index.js';
 export { detectLocaleFromPath, detectLocaleFromHtml } from './detect-locale.js';
 export { adapterFor } from './adapters.js';
 export { visible } from './chars.js';
+export { lineDiff, inlineDiff } from './diff.js';

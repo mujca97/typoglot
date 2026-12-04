@@ -33,11 +33,16 @@ npx skills add mujca97/microtypo
 
 # CLI (Node 18+)
 node skills/microtypo/scripts/microtypo.js check src/locales
+node skills/microtypo/scripts/microtypo.js fix --diff src/locales   # preview, writes nothing
 node skills/microtypo/scripts/microtypo.js fix src/locales
 node skills/microtypo/scripts/microtypo.js text --locale fr-FR "Total: 1299.00 EUR"
 ```
 
-`check` exits with 1 when it finds errors or warnings, so it can run in CI. For files whose path names no locale, add `.microtypo.json`:
+`check` exits with 1 when it finds errors or warnings, so it can run in CI.
+
+`fix --diff` (or `--dry-run`) shows what `fix` would change, without writing to disk. For each file it prints the detected locale, then each edited line before and after, with the changed characters highlighted, then the rules behind the change. Invisible characters are named, so a space becoming a no-break space reads `[-␣-]` → `{+⟨nbsp⟩+}` instead of looking identical. It exits with 1 when there is something to fix. Add `--json` to get the changes and hunks as data.
+
+Files that can't be checked because their language is unsupported (`locales/ja/…`) or has no locale in the path are listed at the end of every run, so a missing language is never silent. For files whose path names no locale, add `.microtypo.json`:
 
 ```json
 {

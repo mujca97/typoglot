@@ -2,7 +2,7 @@
 // microtypo — check and fix microtypography in websites and apps.
 import { readFileSync, writeFileSync, statSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative, resolve, dirname } from 'node:path';
-import { checkFile, fixFile, check, fix } from '../engine/index.js';
+import { checkFile, fixFile, check, fix, lineDiff, inlineDiff } from '../engine/index.js';
 import { LOCALE_IDS, resolveLocale, getLocale, resolveQuoteStyle } from '../engine/locales.js';
 import { visible } from '../engine/chars.js';
 
@@ -11,6 +11,7 @@ const HELP = `microtypo — microtypography for websites and apps
 Usage
   microtypo check [paths…]      report issues (exit 1 if any error or warning)
   microtypo fix [paths…]        fix what is safe to fix, report the rest
+  microtypo fix --diff [paths…] preview the fixes as a diff, write nothing (exit 1 if any)
   microtypo text "<text>"       check a string (use with --locale)
 
 Options
@@ -21,10 +22,14 @@ Options
   --no-code         skip code checks (hardcoded prices, dates, toFixed …)
   --quiet           only print files with issues
   --min <level>     lowest severity to report: error | warning | info (default: warning)
+  --diff            with fix: show what would change and why, without writing (alias: --dry-run)
 
 Locales are read from paths like locales/de/…, de-CH.json, fr.lproj/, values-en-rGB/, app_de.arb.
 A .microtypo.json with { "locale": "de-DE" } sets the default for files without one, and
-{ "quotes": { "it-IT": "“”", "es-ES": "«»" } } picks the quote style per language.`;
+{ "quotes": { "it-IT": "“”", "es-ES": "«»" } } picks the quote style per language.
+
+In a diff, changed characters are highlighted and invisible ones are named:
+␣ space, ⟨nbsp⟩ no-break space, ⟨thin-nbsp⟩ narrow no-break space, ⟨thin⟩ thin space, ⇥ tab.`;
 
 const SEV = { error: 0, warning: 1, info: 2 };
 const IGNORE_DIRS = new Set(['node_modules', '.git', 'dist', 'build', '.next', '.nuxt', '.svelte-kit', 'out', 'coverage', 'Pods', 'DerivedData', '.dart_tool', 'vendor', '.turbo', '.vercel']);
@@ -36,6 +41,7 @@ function parseArgs(argv) {
     if (a === '--json') args.json = true;
     else if (a === '--no-code') args.code = false;
     else if (a === '--quiet') args.quiet = true;
+    else if (a === '--diff' || a === '--dry-run') args.diff = true;
     else if (a === '--locale') args.locale = argv[++i];
     else if (a === '--min') args.min = argv[++i];
     else if (a === '--quotes') args.quotes = argv[++i];
@@ -97,6 +103,54 @@ function printIssue(file, i) {
   console.log(`${loc}  ${sevLabel[i.severity]}  ${i.message}${change}  ${c(2, i.rule)}`);
 }
 
+/** Make every character of a changed span readable, including plain spaces. */
+const shown = (text) => visible(text).replace(/ /g, '␣').replace(/\t/g, '⇥');
+
+function diffLine(sign, parts, keep) {
+  const mark = keep === 'del' ? (t) => (color ? c('1;41;97', shown(t)) : `[-${shown(t)}-]`) : (t) => (color ? c('1;42;97', shown(t)) : `{+${shown(t)}+}`);
+  const body = parts.filter((p) => p.type === 'same' || p.type === keep).map((p) => (p.type === 'same' ? p.text : mark(p.text))).join('');
+  return c(keep === 'del' ? 31 : 32, sign) + ' ' + body;
+}
+
+/** Print what fix would change in one file: each edited line before and after, then the rules behind it. */
+function printDiff(file, locale, source, output, changes) {
+  const n = changes.length;
+  console.log(`\n${c(1, file)}  ${c(36, locale)}  ${c(2, `${n} change${n === 1 ? '' : 's'}`)}`);
+  for (const hunk of lineDiff(source, output)) {
+    const first = hunk.lines[0].old?.n ?? hunk.lines[0].new.n;
+    const lastRow = hunk.lines[hunk.lines.length - 1];
+    const last = lastRow.old?.n ?? lastRow.new.n;
+    const width = String(last).length + 2;
+    for (const row of hunk.lines) {
+      const parts = inlineDiff(row.old?.text ?? '', row.new?.text ?? '');
+      const num = String(row.old?.n ?? row.new.n).padStart(width);
+      if (row.old) console.log(`${c(2, num)} ${diffLine('-', parts, 'del')}`);
+      if (row.new) console.log(`${' '.repeat(width)} ${diffLine('+', parts, 'add')}`);
+    }
+    const why = new Map();
+    for (const ch of changes.filter((x) => x.line >= first && x.line <= last)) {
+      const key = `${ch.rule}\0${ch.message}`;
+      why.set(key, (why.get(key) ?? 0) + 1);
+    }
+    for (const [key, count] of why) {
+      const [rule, message] = key.split('\0');
+      console.log(`${' '.repeat(width + 3)}${c(2, `${rule}${count > 1 ? ` ×${count}` : ''}  ${message}`)}`);
+    }
+  }
+}
+
+/** Say which files went unchecked for want of a locale, so a missing language is never silent. */
+function printSkipped(results, quiet) {
+  const unsupported = results.filter((r) => r.skipped?.startsWith('locale "'));
+  const noLocale = results.filter((r) => r.skipped?.startsWith('no locale'));
+  for (const r of unsupported) console.log(c(33, `${r.file}: not checked, ${r.skipped}`));
+  if (noLocale.length && !quiet) {
+    const names = noLocale.slice(0, 3).map((r) => r.file).join(', ');
+    const more = noLocale.length > 3 ? ` and ${noLocale.length - 3} more` : '';
+    console.log(c(2, `Not checked, no locale found: ${names}${more}. Use --locale, or "locale" in .microtypo.json.`));
+  }
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
   const [cmd, ...rest] = args._;
@@ -139,6 +193,12 @@ function main() {
   let errors = 0;
   let warnings = 0;
   let fixed = 0;
+  let changedFiles = 0;
+  const diffs = [];
+  if (args.diff && cmd !== 'fix') {
+    console.error('--diff works with fix: microtypo fix --diff [paths…]');
+    process.exit(2);
+  }
 
   for (const root of paths) {
     if (!existsSync(root)) {
@@ -164,7 +224,13 @@ function main() {
       let locale;
       if (cmd === 'fix') {
         const r = fixFile(source, file, options);
-        if (r.output !== source) writeFileSync(file, r.output);
+        if (r.output !== source) {
+          if (args.diff) {
+            changedFiles++;
+            if (args.json) diffs.push({ file: rel, locale: r.locale, changes: r.changes, hunks: lineDiff(source, r.output) });
+            else printDiff(rel, r.locale, source, r.output, r.changes);
+          } else writeFileSync(file, r.output);
+        }
         fixed += r.applied;
         issues = r.remaining;
         skipped = r.skipped;
@@ -182,22 +248,33 @@ function main() {
       results.push({ file: rel, locale, skipped, issues });
       if (!args.json) {
         if (skipped && !issues.length) {
-          if (!args.quiet && explicitlyNamed(file, paths)) console.log(c(2, `${rel}: skipped, ${skipped}`));
+          if (!args.quiet && !skipped.includes("locale") && explicitlyNamed(file, paths)) console.log(c(2, `${rel}: skipped, ${skipped}`));
           continue;
         }
-        for (const i of issues) printIssue(rel, i);
+        if (!args.diff) for (const i of issues) printIssue(rel, i);
       }
     }
   }
 
-  if (args.json) {
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  if (args.json && args.diff) {
+    console.log(JSON.stringify({ dryRun: true, changes: fixed, files: diffs, remaining: { errors, warnings }, skipped: results.filter((r) => r.skipped) }, null, 2));
+  } else if (args.json) {
     console.log(JSON.stringify({ errors, warnings, fixed, files: results.filter((r) => r.issues.length || r.skipped) }, null, 2));
+  } else if (args.diff) {
+    const left = errors + warnings;
+    console.log(c(1, `\n${fixed ? `${plural(fixed, 'change')} in ${plural(changedFiles, 'file')} would be made` : 'Nothing to fix'}, nothing was written.`));
+    if (left) console.log(c(2, `${plural(left, 'issue')} need a person after that: run microtypo check to see them.`));
+    if (fixed) console.log(c(2, 'Run the same command without --diff to apply.'));
+    printSkipped(results, args.quiet);
   } else {
     const checked = results.filter((r) => !r.skipped || r.issues.length).length;
     const summary = cmd === 'fix' ? `${fixed} fixed, ` : '';
     console.log(c(1, `\n${summary}${errors} errors, ${warnings} warnings in ${checked} file${checked === 1 ? '' : 's'}`));
+    printSkipped(results, args.quiet);
   }
   if (errors + warnings > 0 && cmd === 'check') process.exitCode = 1;
+  if (args.diff && fixed > 0) process.exitCode = 1;
 }
 
 function explicitlyNamed(file, paths) {

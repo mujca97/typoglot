@@ -14,10 +14,11 @@ Every language writes quotes, dashes, prices and spacing differently. Text that 
 3. **Check, then fix.** Run the bundled checker (Node 18+), found next to this file:
    ```bash
    node <this-skill-dir>/scripts/microtypo.js check <files or folders>
+   node <this-skill-dir>/scripts/microtypo.js fix --diff <files or folders>   # preview only
    node <this-skill-dir>/scripts/microtypo.js fix <files or folders>
    node <this-skill-dir>/scripts/microtypo.js text --locale de-CH "Total: 1299.00 CHF"
    ```
-   `fix` only changes human-readable values, keeps placeholders, keys and escapes intact, and keeps JSON, YAML and XML valid. Pass `--locale` for files whose path names none, or add `.microtypo.json` with `{ "locale": "de-DE" }` to the project. `--quotes "«»"` or a `quotes` entry in `.microtypo.json` sets the quote style (see below).
+   `fix` only changes human-readable values, keeps placeholders, keys and escapes intact, and keeps JSON, YAML and XML valid. Pass `--locale` for files whose path names none, or add `.microtypo.json` with `{ "locale": "de-DE" }` to the project. `--quotes "«»"` or a `quotes` entry in `.microtypo.json` sets the quote style (see below). When the user wants to review changes first, or the files are many or not yours, run `fix --diff` and show its output before running `fix`. It writes nothing and marks invisible changes such as `⟨nbsp⟩`.
 4. **Fix code, not just strings.** The checker reports hardcoded price, percent and date formatting in JS/TS, Swift, Kotlin/Java and Dart. Replace those with the platform formatter (see below). Never fix them by editing characters.
 5. Report what you changed in one or two lines. If you leave something on purpose (a product name like "4x4", a quote that must stay straight), say why.
 
