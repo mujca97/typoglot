@@ -100,3 +100,63 @@ test('the summary names files skipped for an unsupported or missing locale', () 
   assert.match(out, /Not checked, no locale found: notes\.json\./);
   assert.doesNotMatch(run(['check', '--quiet', '.'], dir).out, /no locale found/);
 });
+
+function gitRepo(files) {
+  const dir = project(files);
+  const g = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, stdio: 'pipe' });
+  g('init', '-q', '-b', 'main');
+  g('add', '-A');
+  g('commit', '-q', '-m', 'old');
+  return { dir, g };
+}
+
+test('check --since reports only issues on lines changed since the ref', () => {
+  const { dir, g } = gitRepo({
+    'locales/de/common.json': '{\n  "old": "3-5 Tage",\n  "keep": "Hallo"\n}\n',
+    'locales/fr/common.json': '{ "old": "Merci!" }\n',
+  });
+  g('switch', '-q', '-c', 'feature');
+  writeFileSync(join(dir, 'locales/de/common.json'), '{\n  "old": "3-5 Tage",\n  "keep": "Hallo",\n  "new": "Er sagte \\"Hallo\\""\n}\n');
+  g('commit', '-qam', 'new');
+  writeFileSync(join(dir, 'locales/de/extra.json'), '{ "a": "Preis: EUR 5" }\n'); // untracked, counts whole
+
+  const all = run(['check', '.'], dir);
+  assert.match(all.out, /number-range/);
+  assert.match(all.out, /locales\/fr/);
+
+  const { code, out } = run(['check', '--since', 'main', '.'], dir);
+  assert.equal(code, 1);
+  assert.doesNotMatch(out, /number-range/, 'old issue on an unchanged line');
+  assert.doesNotMatch(out, /locales\/fr/, 'unchanged file');
+  assert.match(out, /common\.json:4:.*quot/);
+  assert.match(out, /extra\.json:1:/);
+  assert.match(out, /changed since main/);
+
+  const j = JSON.parse(run(['check', '--since', 'main', '--json', '.'], dir).out);
+  assert.equal(j.since, 'main');
+  assert.match(j.base, /^[0-9a-f]{40}$/);
+});
+
+test('check --since is clean when the changes are clean, and uses the branch point', () => {
+  const { dir, g } = gitRepo({ 'locales/de/common.json': '{ "a": "3-5 Tage" }\n' });
+  g('switch', '-q', '-c', 'feature');
+  writeFileSync(join(dir, 'locales/de/more.json'), '{ "b": "Alles gut" }\n');
+  g('add', '-A');
+  g('commit', '-qm', 'clean change');
+  // main moves on with a new issue: not this branch's doing.
+  g('switch', '-q', 'main');
+  writeFileSync(join(dir, 'locales/de/main.json'), '{ "c": "1-2 Tage" }\n');
+  g('add', '-A');
+  g('commit', '-qm', 'main');
+  g('switch', '-q', 'feature');
+  assert.equal(run(['check', '--since', 'main', '.'], dir).code, 0);
+});
+
+test('--since fails clearly on a missing ref, outside git, or with fix', () => {
+  const { dir } = gitRepo({ 'locales/de/a.json': '{}\n' });
+  const bad = run(['check', '--since', 'origin/nope', '.'], dir);
+  assert.equal(bad.code, 2);
+  assert.equal(run(['fix', '--since', 'main', '.'], dir).code, 2);
+  assert.equal(run(['check', '--since'], dir).code, 2);
+  assert.equal(run(['check', '--since', 'main', '.'], project({ 'a.json': '{}' })).code, 2);
+});

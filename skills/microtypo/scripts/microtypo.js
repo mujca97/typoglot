@@ -2,6 +2,7 @@
 // microtypo — check and fix microtypography in websites and apps.
 import { readFileSync, writeFileSync, statSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative, resolve, dirname } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { checkFile, fixFile, check, fix, lineDiff, inlineDiff } from '../engine/index.js';
 import { LOCALE_IDS, resolveLocale, getLocale, resolveQuoteStyle } from '../engine/locales.js';
 import { visible } from '../engine/chars.js';
@@ -12,6 +13,7 @@ Usage
   microtypo check [paths…]      report issues (exit 1 if any error or warning)
   microtypo fix [paths…]        fix what is safe to fix, report the rest
   microtypo fix --diff [paths…] preview the fixes as a diff, write nothing (exit 1 if any)
+  microtypo check --since <ref> only report issues on lines changed since a git ref, for CI
   microtypo text "<text>"       check a string (use with --locale)
 
 Options
@@ -23,6 +25,8 @@ Options
   --quiet           only print files with issues
   --min <level>     lowest severity to report: error | warning | info (default: warning)
   --diff            with fix: show what would change and why, without writing (alias: --dry-run)
+  --since <ref>     with check: only lines added or changed since where this branch left <ref>
+                    (e.g. origin/main), including uncommitted and untracked files
 
 Locales are read from paths like locales/de/…, de-CH.json, fr.lproj/, values-en-rGB/, app_de.arb.
 A .microtypo.json with { "locale": "de-DE" } sets the default for files without one, and
@@ -42,6 +46,7 @@ function parseArgs(argv) {
     else if (a === '--no-code') args.code = false;
     else if (a === '--quiet') args.quiet = true;
     else if (a === '--diff' || a === '--dry-run') args.diff = true;
+    else if (a === '--since') args.since = argv[++i] ?? '';
     else if (a === '--locale') args.locale = argv[++i];
     else if (a === '--min') args.min = argv[++i];
     else if (a === '--quotes') args.quotes = argv[++i];
@@ -151,6 +156,46 @@ function printSkipped(results, quiet) {
   }
 }
 
+const git = (args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 });
+
+/**
+ * Lines added or changed since the point where HEAD left `ref`, as Map(absolute path → Set(line)).
+ * Compares that point with the working tree, so uncommitted edits count; untracked files count whole.
+ */
+function changedLines(ref) {
+  let root;
+  try {
+    root = git(['rev-parse', '--show-toplevel']).trim();
+  } catch {
+    throw new Error('--since needs a git repository.');
+  }
+  let base;
+  try {
+    git(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
+    base = git(['merge-base', ref, 'HEAD']).trim();
+  } catch {
+    throw new Error(`--since: can't find "${ref}" in this repository's history. In CI, fetch it first (actions/checkout with fetch-depth: 0, or git fetch origin main).`);
+  }
+  const changed = new Map();
+  let lines = null;
+  for (const row of git(['-c', 'core.quotePath=false', 'diff', '-U0', '--no-color', '--no-ext-diff', '--no-renames', base]).split('\n')) {
+    if (row.startsWith('+++ ')) {
+      const path = row.slice(4);
+      lines = path === '/dev/null' ? null : new Set();
+      if (lines) changed.set(resolve(root, path.replace(/^b\//, '')), lines);
+    } else if (lines && row.startsWith('@@')) {
+      const m = /\+(\d+)(?:,(\d+))?/.exec(row);
+      const start = Number(m[1]);
+      const count = m[2] == null ? 1 : Number(m[2]);
+      for (let n = start; n < start + count; n++) lines.add(n);
+    }
+  }
+  for (const path of git(['-c', 'core.quotePath=false', 'ls-files', '--others', '--exclude-standard', '--full-name']).split('\n')) {
+    if (path) changed.set(resolve(root, path), 'all');
+  }
+  return { base, changed };
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
   const [cmd, ...rest] = args._;
@@ -195,6 +240,19 @@ function main() {
   let fixed = 0;
   let changedFiles = 0;
   const diffs = [];
+  let since = null;
+  if (args.since != null) {
+    if (cmd !== 'check' || !args.since) {
+      console.error('--since works with check: microtypo check --since <ref> [paths…]');
+      process.exit(2);
+    }
+    try {
+      since = changedLines(args.since);
+    } catch (e) {
+      console.error(`microtypo: ${e.message}`);
+      process.exit(2);
+    }
+  }
   if (args.diff && cmd !== 'fix') {
     console.error('--diff works with fix: microtypo fix --diff [paths…]');
     process.exit(2);
@@ -207,6 +265,8 @@ function main() {
       continue;
     }
     for (const file of walk(root)) {
+      const touched = since?.changed.get(resolve(file));
+      if (since && !touched) continue;
       let source;
       try {
         source = readFileSync(file, 'utf8');
@@ -243,6 +303,7 @@ function main() {
       }
       if (skipped === 'not a text, translation or source file') continue;
       issues = issues.filter((i) => SEV[i.severity] <= min);
+      if (touched && touched !== 'all') issues = issues.filter((i) => touched.has(i.line));
       errors += issues.filter((i) => i.severity === 'error').length;
       warnings += issues.filter((i) => i.severity === 'warning').length;
       results.push({ file: rel, locale, skipped, issues });
@@ -260,7 +321,8 @@ function main() {
   if (args.json && args.diff) {
     console.log(JSON.stringify({ dryRun: true, changes: fixed, files: diffs, remaining: { errors, warnings }, skipped: results.filter((r) => r.skipped) }, null, 2));
   } else if (args.json) {
-    console.log(JSON.stringify({ errors, warnings, fixed, files: results.filter((r) => r.issues.length || r.skipped) }, null, 2));
+    const extra = since ? { since: args.since, base: since.base } : {};
+    console.log(JSON.stringify({ errors, warnings, fixed, ...extra, files: results.filter((r) => r.issues.length || r.skipped) }, null, 2));
   } else if (args.diff) {
     const left = errors + warnings;
     console.log(c(1, `\n${fixed ? `${plural(fixed, 'change')} in ${plural(changedFiles, 'file')} would be made` : 'Nothing to fix'}, nothing was written.`));
@@ -270,7 +332,8 @@ function main() {
   } else {
     const checked = results.filter((r) => !r.skipped || r.issues.length).length;
     const summary = cmd === 'fix' ? `${fixed} fixed, ` : '';
-    console.log(c(1, `\n${summary}${errors} errors, ${warnings} warnings in ${checked} file${checked === 1 ? '' : 's'}`));
+    const scope = since ? ` changed since ${args.since}` : '';
+    console.log(c(1, `\n${summary}${errors} errors, ${warnings} warnings in ${checked} file${checked === 1 ? '' : 's'}${scope}`));
     printSkipped(results, args.quiet);
   }
   if (errors + warnings > 0 && cmd === 'check') process.exitCode = 1;
