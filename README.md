@@ -42,6 +42,8 @@ node skills/typoglot/scripts/typoglot.js text --locale fr-FR "Total: 1299.00 EUR
 
 `fix --diff` (or `--dry-run`) shows what `fix` would change, without writing to disk. For each file it prints the detected locale, then each edited line before and after, with the changed characters highlighted, then the rules behind the change. Invisible characters are named, so a space becoming a no-break space reads `[-␣-]` → `{+⟨nbsp⟩+}` instead of looking identical. It exits with 1 when there is something to fix. Add `--json` to get the changes and hunks as data.
 
+> **Review before you ship.** typoglot suggests fixes based on common style guides for each language, and it can be wrong: house styles differ, and some text needs a choice only a person can make. Check the changes (`fix --diff` is made for that) before they reach your users. typoglot is provided as is, without warranty; see [LICENSE](LICENSE).
+
 To add typoglot to CI on a project that isn't clean yet, check only what a branch changed:
 
 ```bash
