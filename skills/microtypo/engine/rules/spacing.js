@@ -87,18 +87,20 @@ export const guillemetSpace = {
   severity: 'error',
   fixable: true,
   title: 'Space inside « »',
-  summary: 'French guillemets take a narrow no-break space inside; Swiss German, Spanish and Italian ones take none.',
+  summary: 'French guillemets take a no-break space inside (narrow preferred); Swiss German, Spanish and Italian ones take none.',
   locales: ['fr-FR', 'de-CH', 'es-ES', 'it-IT'],
   examples: { 'fr-FR': ['«Bonjour»', '« Bonjour »'], 'de-CH': ['« Grüezi »', '«Grüezi»'], 'es-ES': ['« Hola »', '«Hola»'] },
   find(text, { locale }) {
     const want = locale.quoteInnerSpace || '';
+    // French: the narrow no-break space is preferred, a regular no-break space is also correct.
+    const ok = (s) => s === want || (want && s === '\u00A0');
     const issues = [];
     issues.push(
       ...scan(/«([ \t\u00A0\u202F]*)(?=\S)/gd, text, (m) =>
-        m[1] === want ? null : { start: m.indices[1][0], end: m.indices[1][1], replacement: want, message: want ? 'Put a narrow no-break space after «.' : 'No space after «.' },
+        ok(m[1]) ? null : { start: m.indices[1][0], end: m.indices[1][1], replacement: want, message: want ? 'Put a narrow no-break space after «.' : 'No space after «.' },
       ),
       ...scan(/(?<=\S)([ \t\u00A0\u202F]*)»/gd, text, (m) =>
-        m[1] === want ? null : { start: m.indices[1][0], end: m.indices[1][1], replacement: want, message: want ? 'Put a narrow no-break space before ».' : 'No space before ».' },
+        ok(m[1]) ? null : { start: m.indices[1][0], end: m.indices[1][1], replacement: want, message: want ? 'Put a narrow no-break space before ».' : 'No space before ».' },
       ),
     );
     return issues;

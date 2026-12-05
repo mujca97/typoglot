@@ -41,8 +41,27 @@ function formatNumber(value, localeId, options) {
   return new Intl.NumberFormat(localeId, options).format(value).replace(/'/g, '’');
 }
 
-function formatCurrency(value, decimals, currency, localeId) {
-  return formatNumber(value, localeId, { style: 'currency', currency, minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+function formatCurrency(value, decimals, currency, localeId, useGrouping) {
+  const options = { style: 'currency', currency, minimumFractionDigits: decimals, maximumFractionDigits: decimals };
+  if (useGrouping) options.useGrouping = useGrouping;
+  return formatNumber(value, localeId, options);
+}
+
+/**
+ * Other correct ways to write the same price. Outside English, a four-digit amount may be written with
+ * or without a thousands separator (Duden/DIN 5008, RAE, Italian and French practice): 1299,00 € and
+ * 1.299,00 €. Spanish may also group with a no-break space, as the RAE recommends: 12 345,00 €.
+ */
+function acceptedPrices(parsed, currency, localeId, want) {
+  const out = [want];
+  if (localeId.startsWith('en')) return out;
+  if (Math.trunc(Math.abs(parsed.value)).toString().length === 4) {
+    for (const g of ['always', 'min2']) out.push(formatCurrency(parsed.value, parsed.decimals, currency, localeId, g));
+  }
+  if (localeId === 'es-ES') {
+    for (const p of [...out]) for (const sp of ['\u00A0', '\u202F']) out.push(p.replace(/(\d)\.(?=\d{3}(?:\D|$))/g, `$1${sp}`));
+  }
+  return out;
 }
 
 export const currency = {
@@ -69,7 +88,12 @@ export const currency = {
       const parsed = parseAmount(amount);
       if (!parsed) return;
       const want = formatCurrency(parsed.value, parsed.decimals, SYMBOLS[sym], locale.id);
-      if (m[0] !== want) issues.push({ start: m.index, end: m.index + m[0].length, replacement: want, message: `Write prices as “${want.replace(/[\u00A0\u202F]/g, ' ')}” in ${locale.name}.` });
+      const accepted = acceptedPrices(parsed, SYMBOLS[sym], locale.id, want);
+      if (accepted.includes(m[0])) return;
+      // Keep the writer's accepted form (1299,00 € stays ungrouped) and fix only its spacing.
+      const bare = (x) => x.replace(/[\s\u00A0\u202F]/g, '');
+      const target = accepted.find((v) => bare(v) === bare(m[0])) || want;
+      issues.push({ start: m.index, end: m.index + m[0].length, replacement: target, message: `Write prices as “${target.replace(/[\u00A0\u202F]/g, ' ')}” in ${locale.name}.` });
     };
     for (const m of text.matchAll(before)) check(m, m[1], m[2]);
     for (const m of text.matchAll(after)) {
@@ -124,11 +148,16 @@ export const multiplication = {
   find(text) {
     return scan(/(?<![\p{L}\p{N}.,])(\d+(?:[.,]\d+)?)[ \t\u00A0\u202F]?[xX][ \t\u00A0\u202F]?(\d+(?:[.,]\d+)?)(?![\p{N}])/gu, text, (m) => {
       if (m[1] === '0') return null; // 0x1F
+      // Drive layouts are names: a 4x4, 6x6 truck
+      const near = text.slice(Math.max(0, m.index - 24), m.index).match(/(\p{L}+)[\s\u00A0-]*$/u)?.[1] + ' ' + text.slice(m.index + m[0].length).match(/^[\s\u00A0-]*(\p{L}+)/u)?.[1];
+      if (/^\d$/.test(m[1]) && /^\d$/.test(m[2]) && VEHICLE.test(near)) return null;
       const want = `${m[1]}${NBSP}${TIMES}${NBSP}${m[2]}`;
       return { start: m.index, end: m.index + m[0].length, replacement: want, message: `Use the multiplication sign: ${m[1]} × ${m[2]}.` };
     });
   },
 };
+
+const VEHICLE = /\b(?:car|cars|truck|trucks|vehicle|vehicles|SUV|pickup|jeep|drive|offroad|off-road|Auto|Autos|Fahrzeug|Fahrzeuge|Geländewagen|Antrieb|voiture|véhicule|coche|vehículo|tracción|auto|veicolo|trazione)\b/iu;
 
 const FRACTIONS = { '1/2': '½', '1/4': '¼', '3/4': '¾', '1/3': '⅓', '2/3': '⅔' };
 

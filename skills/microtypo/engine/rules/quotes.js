@@ -103,7 +103,11 @@ export function styleVotes(marks, locale) {
   const votes = {};
   for (const m of marks) {
     if (m.level !== 0 || m.role !== 'open') continue;
-    for (const [k, st] of Object.entries(locale.quoteStyles)) if (st.open === m.ch) votes[k] = (votes[k] || 0) + 1;
+    for (const [k, st] of Object.entries(locale.quoteStyles)) {
+      // A straight quote votes for the styles that open with a mark of its kind: 'x' for ‘x’ (British), "x" for “x”.
+      const match = m.ch === "'" ? SINGLE.has(st.open) : m.ch === '"' ? DOUBLE.has(st.open) : st.open === m.ch;
+      if (match) votes[k] = (votes[k] || 0) + 1;
+    }
   }
   return votes;
 }
@@ -146,6 +150,16 @@ export function scanMarks(text, { locale, protect }) {
           message: 'Use the double prime ″ for inches and seconds, not a quote.',
         });
       i = inch;
+      continue;
+    }
+
+    // 'n' as in rock 'n' roll: both marks are apostrophes
+    if (isSingle && (!prev || /\s/.test(prev)) && /^['’‘][nN]['’‘](?=[\s\u00A0,.!?;:]|$)/.test(text.slice(i, i + 4))) {
+      for (const j of [i, i + 2]) {
+        if (text[j] !== APOSTROPHE)
+          issues.push({ start: j, end: j + 1, replacement: APOSTROPHE, message: 'Use the typographic apostrophe ’: rock ’n’ roll.' });
+      }
+      i += 2;
       continue;
     }
 

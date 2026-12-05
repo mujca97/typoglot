@@ -26,7 +26,7 @@ Every language writes quotes, dashes, prices and spacing differently. Text that 
 
 | | de-DE | de-CH | en-US | en-GB | fr-FR | es-ES | it-IT |
 |---|---|---|---|---|---|---|---|
-| Quotes | „Text“ (or »Text«) | «Text» | “Text” | “Text” (or ‘Text’) | « Text » (narrow no-break spaces inside) | “Texto” (or «Texto») | “Testo” (or «Testo») |
+| Quotes | „Text“ (or »Text«) | «Text» | “Text” | “Text” (or ‘Text’) | « Text » (narrow no-break spaces inside; regular no-break spaces also correct) | “Texto” (or «Texto») | “Testo” (or «Testo») |
 | Inner quotes | ‚Text‘ (›Text‹) | ‹Text› | ‘Text’ | ‘Text’ (“Text”) | “Text” | ‘Texto’ (“Texto”) | ‘Testo’ (“Testo”) |
 | Apostrophe | ’ | ’ | ’ | ’ | ’ | ’ | ’ (l’amico, po’) |
 | Dash (aside) | Wort – Wort | Wort – Wort | word—word | word – word | mot – mot | texto —inciso— texto | testo – inciso – testo |
@@ -39,6 +39,8 @@ Every language writes quotes, dashes, prices and spacing differently. Text that 
 | Questions | – | – | – | – | – | ¿Qué? ¡Hola! (opening marks where the question starts) | – |
 | Accents | – | – | – | – | – | – | è, È, perché, più — never e’, E’, perche’ |
 | ß | yes, but SS in capitals | never: always ss | – | – | – | – | – |
+
+**Prices.** Outside English, a four-digit amount is correct with or without a thousands separator (`1299,00 €` and `1.299,00 €`); from five digits it is grouped. Spanish may group with a no-break space instead of a period (`12 345,00 €`), as the RAE recommends. Don't change one correct form into the other.
 
 **Quote styles.** Where the table gives two, both are correct, but one text must not mix them. The project picks one in `.microtypo.json`:
 
@@ -53,7 +55,7 @@ Everywhere:
 - A **no-break space** (U+00A0) between a number and its unit (`5 km`, `24 h`), before `%` and `€` where the locale has a space, and in `8. Mai`, `May 8`, `Nr. 5`, `§ 3`.
 - German abbreviations take a **narrow no-break space** (U+202F): `z. B.`, `d. h.`, `u. a.`
 - German genitive takes no apostrophe: `Annas Café`, `Max’ Bar`. Contractions keep it: `geht’s`.
-- Honorifics: US English `Mr. Lee`, `Dr. Kim`; British English `Mr Lee`, `Dr Kim`.
+- Honorifics: US English `Mr. Lee`, `Dr. Kim`; British English usually `Mr Lee`, `Dr Kim`. A British text that writes `Mr.` follows a house style: leave it.
 - Ordinals: French `2e`, `1er`, `1re` (never `2ème`, `2è`, `1ère`); Spanish `1.º`, `2.ª` (never `2°` or `2º`).
 - In a range with "von/from/de", write the word instead of the dash: `von 9 bis 17 Uhr`, never `von 9–17 Uhr`.
 - Spanish opens every question and exclamation with ¿ or ¡ where it begins, which may be mid-sentence: `Hola, ¿qué tal?`
@@ -65,7 +67,7 @@ Write invisible characters as escapes where the file format allows it and it's e
 - Keys, IDs, file names, URLs, e-mail addresses, CSS, code, and anything inside backticks or code blocks.
 - Placeholders: `{name}`, `{{count}}`, `%s`, `%1$d`, `%@`, `${x}`, ICU `{n, plural, …}`, and HTML tags inside strings.
 - Quotes that are syntax: JSON/YAML delimiters, HTML attribute quotes, string literals in code.
-- Dates in ISO format (`2026-12-04`), phone numbers, version numbers, product names.
+- Dates in ISO format (`2026-12-04`), phone numbers (`555-1234` keeps its hyphen), order and article numbers, version numbers, product names (a `4x4` car).
 
 ## Formatting in code
 

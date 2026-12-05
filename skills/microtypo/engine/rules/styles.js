@@ -120,8 +120,8 @@ export const honorificPeriod = {
   find(text, { locale }) {
     if (locale.id === 'en-GB') {
       return scan(new RegExp(`${HONORIFIC}\\.${BEFORE_NAME}`, 'gu'), text, (m) => ({
-        start: m.index, end: m.index + m[0].length, replacement: m[1],
-        message: `British English writes “${m[1]}” without a period.`,
+        start: m.index, end: m.index + m[0].length, replacement: m[1], severity: 'info', fixable: false,
+        message: `British style usually writes “${m[1]}” without a period (a house-style choice).`,
       }));
     }
     return scan(new RegExp(`${HONORIFIC}${BEFORE_NAME}`, 'gu'), text, (m) => ({

@@ -40,6 +40,8 @@ export const arrow = {
   },
 };
 
+const PHONE_WORDS = /(?:^|[^\p{L}])(?:tel|tél|phone|telephone|téléphone|telefon|teléfono|telefono|call|fax|mobil|mobile|cell|handy|hotline|whatsapp|ruf|chiama|llama|appelez)\.?[:\s\u00A0]+(?:[+(\d][\d\s\u00A0()/.+]*)?$|[☎📞]\s*(?:[+(\d][\d\s()/.+]*)?$/iu;
+
 /** "3-5", "1990 - 2000", "9:00-17:00" → en dash, no spaces. */
 export const numberRange = {
   id: 'number-range',
@@ -60,6 +62,13 @@ export const numberRange = {
       if (sep === EN_DASH) return null;
       // Phone numbers and IDs, not ranges: 0316-12345, 123-4567
       if ((a.length > 1 && a.startsWith('0')) || b.replace(/\D/g, '').length > 4) return null;
+      const lead = text.slice(Math.max(0, m.index - 32), m.index);
+      // …after a phone word: "Call 555-1234", "Tel. 030 1234-5678"
+      if (PHONE_WORDS.test(lead)) return null;
+      // …inside a longer group of digits: "(555) 123-4567", "+1 555 123-4567"
+      if (/(?:\d|\))[ \u00A0]$/.test(lead)) return null;
+      // …or an ID: "#12-34", "No. 12-34", "Nr. 12-34"
+      if (/(?:#|\b(?:No|Nr|Art|ID|Ref)\.?[ \u00A0]?)$/i.test(lead)) return null;
       const [s, e] = m.indices[2];
       return { start: s, end: e, replacement: EN_DASH, message: `Use an en dash without spaces for ranges: ${a}${EN_DASH}${b}.` };
     });
@@ -137,6 +146,15 @@ export const parentheticalDash = {
             ? 'Use a closed em dash (—) as a dash in American English, not a hyphen.'
             : 'Use a spaced en dash ( – ) as a dash, not a hyphen.',
       });
+    }
+    if (locale.raya) {
+      // Spanish asides typed with hyphens against the words: " -como dije- " → " —como dije— "
+      for (const m of text.matchAll(/(?<=^|[\s(])-(?=\p{L})[^-\n]{1,120}?(?<=[\p{L}\p{N}])-(?=[\s.,;:!?)]|$)/gu)) {
+        const end = m.index + m[0].length - 1;
+        if (issues.some((i) => i.start <= end && i.end > m.index)) continue;
+        const message = 'Use the raya (—) in Spanish, closed against the aside: texto —inciso— texto.';
+        issues.push({ start: m.index, end: m.index + 1, replacement: '—', message }, { start: end, end: end + 1, replacement: '—', message });
+      }
     }
     return issues;
   },

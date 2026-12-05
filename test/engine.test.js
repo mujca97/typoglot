@@ -80,7 +80,7 @@ const CASES = [
   ['de-DE', 'Besuch Max\'s Bar', 'Besuch Max’ Bar'],
   ['de-DE', 'Wie geht\'s dir?', 'Wie geht’s dir?'],
   ['en-US', 'Write to Ms Lee or Dr. Kim', 'Write to Ms. Lee or Dr. Kim'],
-  ['en-GB', 'Write to Ms. Lee or Dr Kim', 'Write to Ms Lee or Dr Kim'],
+  ['en-GB', 'Write to Ms. Lee or Dr Kim', 'Write to Ms. Lee or Dr Kim'], // a house-style choice: noted, not changed
   ['en-US', 'Main St Station', 'Main St Station'],
   ['fr-FR', 'au 2ème étage', 'au 2e étage'],
   ['fr-FR', 'la 1ère fois, le 1er mai, les 3èmes', 'la 1re fois, le 1er\u00A0mai, les 3es'],

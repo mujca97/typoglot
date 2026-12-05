@@ -6,7 +6,7 @@ Why each rule exists, and the edge cases the checker deliberately leaves alone.
 
 - **Quotes:** „low-high“ is standard; »inward guillemets« are an accepted alternative, common in books (`"quotes": { "de-DE": "»«" }`). Don't mix both in one text. Inner quotes: ‚…‘ or ›…‹. Never “English” quotes, which are the German closing mark used as an opener.
 - **Dashes:** the aside dash is a spaced en dash ( – ). The em dash is not used in German. Ranges use an unspaced en dash (3–5, 1990–2000), but never after *von* or *zwischen*: von 9 bis 17 Uhr, zwischen 3 und 5 Tagen.
-- **Numbers:** decimal comma, period or narrow space for thousands (1.299,00 / 1 299,00). Price after the amount with a no-break space: 19,90 €. A percent sign has a no-break space: 15 % (DIN 5008).
+- **Numbers:** decimal comma, period or narrow space for thousands (1.299,00 / 1 299,00). Price after the amount with a no-break space: 19,90 €. A percent sign has a no-break space: 15 % (DIN 5008). Four-digit amounts may go without a separator: 1299,00 € and 1.299,00 € are both correct.
 - **Spacing:** z. B., d. h., u. a. take a narrow no-break space after each period. Keep 8. Mai, Nr. 5, S. 12 and § 3 together with a no-break space.
 - **ß:** fine in normal text, but all-caps text uses SS (GROSSE). The capital ẞ exists, but few fonts include it.
 - **Apostrophe:** none in the genitive (Annas, not Anna’s). After s, x, z sounds it stands alone (Max’ Bar). Contractions keep it (geht’s, wie’s).
@@ -32,12 +32,12 @@ Why each rule exists, and the edge cases the checker deliberately leaves alone.
 - **Quotes:** books prefer ‘single’ first with “double” inside; on screen “double” is common. Both are correct; straight quotes become double unless the file already uses single, or the project sets `"en-GB": "‘’"`.
 - **Dashes:** a spaced en dash for asides (word – word).
 - **Money:** £1,299.00. Dates are written 4 December 2026 (no comma).
-- **Honorifics:** Mr, Mrs, Ms, Dr without a period: they end in the word's last letter.
+- **Honorifics:** Mr, Mrs, Ms, Dr usually without a period: they end in the word's last letter. Some house styles keep the period; the checker only notes it.
 
 ## French (fr-FR)
 
-- **Spacing is part of the punctuation:** a narrow no-break space (U+202F) before ; ! ? and inside « guillemets », a no-break space (U+00A0) before :. Without these, the punctuation can wrap onto its own line.
-- **Quotes:** « … » with narrow no-break spaces inside; inner quotes “…”.
+- **Spacing is part of the punctuation:** a narrow no-break space (U+202F) before ; ! ? and inside « guillemets » (a regular no-break space there is also correct), a no-break space (U+00A0) before :. Without these, the punctuation can wrap onto its own line.
+- **Quotes:** « … » with no-break spaces inside, narrow preferred; inner quotes “…”.
 - **Numbers:** decimal comma, narrow no-break space for thousands, € after the amount: 1 299,00 €. Percent with a no-break space: 15 %.
 - **Times:** 12:30 or 12 h 30; the colon rule skips times and URLs.
 - **Ordinals:** 2e, 3e, 1er (masculine), 1re (feminine); plural 3es. Never 2ème, 2è, 2eme or 1ère. Typeset books raise the letters (2ᵉ); plain text keeps them on the line.
@@ -59,7 +59,7 @@ Why each rule exists, and the edge cases the checker deliberately leaves alone.
 - **Accents are letters:** È, perché, più, già, così, città, caffè — never written with an apostrophe (E’, perche’, piu’). The apostrophe is right only for elision and truncation: l’amico, dell’anno, po’, un’altra.
 - **Dashes:** a spaced en dash for asides (testo – inciso – testo).
 - **Ranges:** da 3 a 5 giorni, tra 3 e 5 giorni. "Dalle 9 alle 17" needs the article and is left to the writer.
-- **Numbers:** decimal comma; thousands with a period from five digits up (CLDR): 1299,00 € but 12.345,00 €. No space before % (15%), following CLDR.
+- **Numbers:** decimal comma; thousands with a period from five digits up (CLDR): 1299,00 € but 12.345,00 €. No space before % (15%), following CLDR. 1.299,00 € with a separator is common and also accepted.
 - Not covered: Swiss Italian (it-CH) uses CHF and a decimal point in prices and is not supported yet.
 
 ## Quote styles in a project
