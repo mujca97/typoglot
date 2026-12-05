@@ -50,7 +50,7 @@ node skills/microtypo/scripts/microtypo.js check --since origin/main src/locales
 
 `--since` reports only issues on lines added or changed since the branch left `origin/main`, so existing issues don't fail the build, and a pull request can't add new ones. Uncommitted and untracked files count too. Old issues get fixed as people touch those lines, or all at once with `fix`.
 
-In GitHub Actions, save this as `.github/workflows/microtypo.yml` in your project. It runs a released version of microtypo straight from this repository, with nothing to install (change `#v0.1.0` to upgrade). Point it at the folders that hold your text:
+In GitHub Actions, save this as `.github/workflows/microtypo.yml` in your project. It runs a released version of microtypo straight from this repository, with nothing to install (change `#v0.1.1` to upgrade). Point it at the folders that hold your text:
 
 ```yaml
 name: Microtypography
@@ -66,7 +66,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: npx -y github:mujca97/microtypo#v0.1.0 check --since origin/${{ github.base_ref }} src/locales
+      - run: npx -y github:mujca97/microtypo#v0.1.1 check --since origin/${{ github.base_ref }} src/locales
 ```
 
 Files that can't be checked because their language is unsupported (`locales/ja/…`) or has no locale in the path are listed at the end of every run, so a missing language is never silent. For files whose path names no locale, add `.microtypo.json`:

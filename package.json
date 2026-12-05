@@ -1,6 +1,6 @@
 {
   "name": "microtypo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Microtypography checker and fixer for websites and apps: quotes, dashes, numbers, prices and spacing in German, Swiss German, US/UK English, French, Spanish and Italian.",
   "type": "module",
   "bin": {
