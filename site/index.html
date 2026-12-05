@@ -11,6 +11,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%232ccdf8'/><stop offset='.5' stop-color='%2300aef0'/><stop offset='1' stop-color='%23008ed6'/></linearGradient><radialGradient id='w' cx='50%25' cy='112%25' r='70%25'><stop offset='0' stop-color='%234ff8e6'/><stop offset='1' stop-color='%234ff8e6' stop-opacity='0'/></radialGradient></defs><rect width='64' height='64' rx='18' fill='url(%23g)'/><rect width='64' height='64' rx='18' fill='url(%23w)'/><text x='32' y='50' font-family='Helvetica,Arial,sans-serif' font-weight='700' font-size='66' text-anchor='middle' fill='%23fff'>„</text></svg>">
   <link rel="preload" href="./fonts/AlloVariableFriendly.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- The opening animation plays on the first load in a tab only; a refresh shows the page at once. -->
+  <script>try { if (sessionStorage.getItem('typoglot-opened')) document.documentElement.classList.add('opened'); else sessionStorage.setItem('typoglot-opened', '1'); } catch (e) {}</script>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -30,7 +32,7 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero-copy">
-        <h1 class="hero-title">Correct typography for every language</h1>
+        <h1 class="hero-title"><span class="w">Correct</span> <span class="w" style="--d:70ms">typography</span> <span class="w" style="--d:130ms">for</span> <span class="w" style="--d:180ms">every</span> <span class="w" style="--d:220ms">language</span></h1>
         <p class="lede">A Claude Code skill that fixes quotes, dashes, prices and spacing in your app’s translations — the way each language writes them.</p>
         <div class="hero-actions">
           <a class="cta" href="#install">Install the plugin</a>

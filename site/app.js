@@ -831,8 +831,10 @@ function setupGlobal() {
   const io = new IntersectionObserver(
     (entries) => {
       if (entries.some((e) => e.isIntersecting)) {
-        play();
         io.disconnect();
+        // On the first load in a tab the section is still rising in (style.css, "Opening"): start once it has settled.
+        const opened = document.documentElement.classList.contains('opened');
+        setTimeout(play, opened ? 0 : Math.max(0, 1100 - performance.now()));
       }
     },
     { threshold: 0.35 },

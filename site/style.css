@@ -487,15 +487,32 @@ body.show-invisible .sp { background: color-mix(in srgb, var(--spacing) 18%, tra
   .copy:hover { filter: brightness(1.06); }
 }
 
-/* One entrance for the intro, staggered, first visit only */
-.hero-title, .lede, .hero-actions { animation: enter 600ms var(--ease-out) both; }
-.lede { animation-delay: 60ms; }
-.hero-actions { animation-delay: 140ms; }
+/*
+ * Opening, once per load. The title leads; everything else supports it.
+ *
+ *     0ms   header settles down from above; the logo's „ pops into its tile (120ms)
+ *   120ms   title rises word by word, out of a blur; the gaps shrink (70, 60, 50, 40ms) so it reads as one wave
+ *   420ms   lede follows, then the buttons (500ms)
+ *   620ms   the Before and after section rises from further down
+ */
+.masthead { animation: drop 600ms var(--ease-out) both; }
+.wm-tile span { animation: tile-pop 700ms cubic-bezier(.34, 1.56, .64, 1) 120ms both; }
+.hero-title .w { display: inline-block; animation: rise 800ms var(--ease-out) both; animation-delay: calc(120ms + var(--d, 0ms)); }
+.lede { animation: enter 700ms var(--ease-out) 420ms both; }
+.hero-actions { animation: enter 700ms var(--ease-out) 500ms both; }
+#demo { animation: enter-far 900ms var(--ease-out) 620ms both; }
+@keyframes drop { from { opacity: 0; transform: translateY(-12px); } }
+@keyframes tile-pop { from { opacity: 0; transform: translateY(-4px) scale(.3) rotate(-14deg); } }
+@keyframes rise { from { opacity: 0; transform: translateY(.42em); filter: blur(8px); } }
 @keyframes enter { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+@keyframes enter-far { from { opacity: 0; transform: translateY(28px); } }
+/* Already opened in this tab (index.html sets .opened): no opening on a refresh */
+.opened .masthead, .opened .wm-tile span, .opened .hero-title .w, .opened .lede, .opened .hero-actions, .opened #demo { animation: none; }
 
 /* Reduced motion: fewer and gentler, not zero. Keep fades, drop movement. */
 @media (prefers-reduced-motion: reduce) {
-  .hero-title, .lede, .hero-actions { animation-name: fade; }
+  .masthead, .hero-title .w, .lede, .hero-actions, #demo { animation-name: fade; animation-delay: 0s; }
+  .wm-tile span { animation: none; }
   .copy:active, .locale-btn:active, .ctl:active, .wordmark:active, .cta:active, .cta-quiet:active { transform: none; }
   html { scroll-behavior: auto; }
 }
