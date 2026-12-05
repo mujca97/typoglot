@@ -1,16 +1,16 @@
-// .microtypo.json: found by walking up from a folder, shared by the CLI and the hook.
+// .typoglot.json: found by walking up from a folder, shared by the CLI and the hook.
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 
 /**
- * The nearest .microtypo.json at or above `start`.
+ * The nearest .typoglot.json at or above `start`.
  * @returns {{ config: object, dir: string|null }} dir is the folder the file is in.
  * Throws on a file that isn't valid JSON, naming it.
  */
 export function findConfig(start) {
   let dir = resolve(start);
   for (;;) {
-    const f = join(dir, '.microtypo.json');
+    const f = join(dir, '.typoglot.json');
     if (existsSync(f)) {
       try {
         return { config: JSON.parse(readFileSync(f, 'utf8')), dir };

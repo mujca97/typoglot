@@ -64,7 +64,7 @@ Why each rule exists, and the edge cases the checker deliberately leaves alone.
 
 ## Quote styles in a project
 
-Mixing styles is the real mistake, more than either choice. The checker picks one style per file: the `quotes` setting in `.microtypo.json` if there is one, otherwise the style the file's strings use most, otherwise the language default. Marks in another accepted style are warnings; straight quotes become the chosen style.
+Mixing styles is the real mistake, more than either choice. The checker picks one style per file: the `quotes` setting in `.typoglot.json` if there is one, otherwise the style the file's strings use most, otherwise the language default. Marks in another accepted style are warnings; straight quotes become the chosen style.
 
 | Locale | Styles (default first) |
 |---|---|

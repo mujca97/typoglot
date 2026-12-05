@@ -1,11 +1,11 @@
 {
-  "name": "microtypo",
+  "name": "typoglot",
   "owner": {
     "name": "mujca97"
   },
   "plugins": [
     {
-      "name": "microtypo",
+      "name": "typoglot",
       "source": "./",
       "description": "Microtypography for websites and apps: the skill plus a hook that checks every edited translation file."
     }

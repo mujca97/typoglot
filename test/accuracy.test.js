@@ -2,7 +2,7 @@
 // Chicago/Oxford): correct text must pass untouched, and fixes must not change what was already right.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { check, fix } from '../skills/microtypo/engine/index.js';
+import { check, fix } from '../skills/typoglot/engine/index.js';
 
 const N = ' ';
 const T = ' ';

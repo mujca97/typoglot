@@ -4,14 +4,14 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { checkFile, fixFile } from '../skills/microtypo/engine/index.js';
-import { isIgnored } from '../skills/microtypo/engine/config.js';
+import { checkFile, fixFile } from '../skills/typoglot/engine/index.js';
+import { isIgnored } from '../skills/typoglot/engine/config.js';
 
-const CLI = new URL('../skills/microtypo/scripts/microtypo.js', import.meta.url).pathname;
-const HOOK = new URL('../skills/microtypo/scripts/hook.js', import.meta.url).pathname;
+const CLI = new URL('../skills/typoglot/scripts/typoglot.js', import.meta.url).pathname;
+const HOOK = new URL('../skills/typoglot/scripts/hook.js', import.meta.url).pathname;
 
 function project(files) {
-  const dir = mkdtempSync(join(tmpdir(), 'microtypo-'));
+  const dir = mkdtempSync(join(tmpdir(), 'typoglot-'));
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(join(dir, path, '..'), { recursive: true });
     writeFileSync(join(dir, path), text);
@@ -45,12 +45,12 @@ test('ignore patterns work like .gitignore', () => {
   assert.ok(!isIgnored('/elsewhere/test/a.json', { ignore: ['test/'] }, root), 'outside the config folder');
 });
 
-test('microtypo-ignore-line and -next-line hide issues and keep fix away', () => {
+test('typoglot-ignore-line and -next-line hide issues and keep fix away', () => {
   const src = [
     '<html lang="de"><body>',
-    '<!-- microtypo-ignore-next-line: example -->',
+    '<!-- typoglot-ignore-next-line: example -->',
     '<p>3-5 Tage</p>',
-    '<p>4-6 Wochen</p> <!-- microtypo-ignore-line -->',
+    '<p>4-6 Wochen</p> <!-- typoglot-ignore-line -->',
     '<p>1-2 Tage</p>',
     '</body></html>',
   ].join('\n');
@@ -63,9 +63,9 @@ test('microtypo-ignore-line and -next-line hide issues and keep fix away', () =>
   assert.equal(r.applied, 1);
 });
 
-test('the CLI skips files matched by "ignore" in .microtypo.json', () => {
+test('the CLI skips files matched by "ignore" in .typoglot.json', () => {
   const dir = project({
-    '.microtypo.json': JSON.stringify({ ignore: ['test/'] }),
+    '.typoglot.json': JSON.stringify({ ignore: ['test/'] }),
     'test/locales/de/a.json': '{ "a": "3-5 Tage" }\n',
     'locales/de/b.json': '{ "b": "3-5 Tage" }\n',
   });
@@ -76,8 +76,8 @@ test('the CLI skips files matched by "ignore" in .microtypo.json', () => {
   assert.match(readFileSync(join(dir, 'test/locales/de/a.json'), 'utf8'), /3-5/, 'fix leaves ignored files alone');
 });
 
-test('a broken .microtypo.json is reported, not a crash', () => {
-  const dir = project({ '.microtypo.json': '{ nope', 'locales/de/a.json': '{}' });
+test('a broken .typoglot.json is reported, not a crash', () => {
+  const dir = project({ '.typoglot.json': '{ nope', 'locales/de/a.json': '{}' });
   const r = run(['check', '.'], dir);
   assert.equal(r.code, 2);
   assert.match(r.out, /not valid JSON/);
@@ -85,7 +85,7 @@ test('a broken .microtypo.json is reported, not a crash', () => {
 
 test('the hook stays quiet on ignored files', () => {
   const dir = project({
-    '.microtypo.json': JSON.stringify({ ignore: ['fixtures'] }),
+    '.typoglot.json': JSON.stringify({ ignore: ['fixtures'] }),
     'fixtures/locales/de/a.json': '{ "a": "3-5 Tage" }\n',
     'locales/de/b.json': '{ "b": "3-5 Tage" }\n',
   });

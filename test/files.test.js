@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkFile, fixFile, detectLocaleFromPath } from '../skills/microtypo/engine/index.js';
+import { checkFile, fixFile, detectLocaleFromPath } from '../skills/typoglot/engine/index.js';
 
 test('locale detection from common i18n paths', () => {
   const cases = {

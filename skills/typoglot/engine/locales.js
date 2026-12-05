@@ -155,7 +155,7 @@ export const LOCALES = {
 
 export const LOCALE_IDS = Object.keys(LOCALES);
 
-// Friendlier names for quote styles in .microtypo.json and --quotes.
+// Friendlier names for quote styles in .typoglot.json and --quotes.
 const QUOTE_ALIASES = { guillemets: '«»', double: '“”', single: '‘’', 'low-high': '„“', german: '„“', 'inward-guillemets': '»«', '<<>>': '«»', '""': '“”', "''": '‘’' };
 
 /**

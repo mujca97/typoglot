@@ -77,7 +77,7 @@ export const quotes = {
       if (!straight && isOtherStyle(locale, key, m)) {
         message =
           source === 'config'
-            ? `The project uses ${key} quotes for ${locale.name} (.microtypo.json): use ${want}, not ${m.ch}.`
+            ? `The project uses ${key} quotes for ${locale.name} (.typoglot.json): use ${want}, not ${m.ch}.`
             : source === 'majority'
               ? `Don't mix quote styles: this text mostly uses ${key}, so use ${want}, not ${m.ch}.`
               : `Don't mix quote styles: use ${key} throughout (the ${locale.name} default), so ${want}, not ${m.ch}.`;

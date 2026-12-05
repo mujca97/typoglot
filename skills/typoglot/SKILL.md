@@ -1,5 +1,5 @@
 ---
-name: microtypo
+name: typoglot
 description: Microtypography for websites and apps in German (de-DE), Swiss German (de-CH), US and UK English, French, Spanish (es-ES) and Italian (it-IT) — the right quotation marks, dashes, apostrophes, prices, number and date formats, units, and no-break spaces for each language. Use when writing or editing UI text, translation files (JSON, YAML, ARB, .strings, strings.xml, .po, XLIFF), Markdown or HTML content in these languages; when adding a locale; when a price, date or number "looks wrong" in one country; or when the user asks to check or fix typography. Also use when writing code that shows numbers, prices, percentages or dates to users.
 ---
 
@@ -13,12 +13,12 @@ Every language writes quotes, dashes, prices and spacing differently. Text that 
 2. **Write text correctly from the start**, using the table below.
 3. **Check, then fix.** Run the bundled checker (Node 18+), found next to this file:
    ```bash
-   node <this-skill-dir>/scripts/microtypo.js check <files or folders>
-   node <this-skill-dir>/scripts/microtypo.js fix --diff <files or folders>   # preview only
-   node <this-skill-dir>/scripts/microtypo.js fix <files or folders>
-   node <this-skill-dir>/scripts/microtypo.js text --locale de-CH "Total: 1299.00 CHF"
+   node <this-skill-dir>/scripts/typoglot.js check <files or folders>
+   node <this-skill-dir>/scripts/typoglot.js fix --diff <files or folders>   # preview only
+   node <this-skill-dir>/scripts/typoglot.js fix <files or folders>
+   node <this-skill-dir>/scripts/typoglot.js text --locale de-CH "Total: 1299.00 CHF"
    ```
-   `fix` only changes human-readable values, keeps placeholders, keys and escapes intact, and keeps JSON, YAML and XML valid. Pass `--locale` for files whose path names none, or add `.microtypo.json` with `{ "locale": "de-DE" }` to the project. `--quotes "«»"` or a `quotes` entry in `.microtypo.json` sets the quote style (see below). When the user wants to review changes first, or the files are many or not yours, run `fix --diff` and show its output before running `fix`. It writes nothing and marks invisible changes such as `⟨nbsp⟩`. To check only what a branch changed (for CI, or a project with many old issues), use `check --since origin/main`. For text that is wrong on purpose (test fixtures, an example of another language's quotes), add an `ignore` pattern to `.microtypo.json` or a `microtypo-ignore-next-line` comment rather than changing it.
+   `fix` only changes human-readable values, keeps placeholders, keys and escapes intact, and keeps JSON, YAML and XML valid. Pass `--locale` for files whose path names none, or add `.typoglot.json` with `{ "locale": "de-DE" }` to the project. `--quotes "«»"` or a `quotes` entry in `.typoglot.json` sets the quote style (see below). When the user wants to review changes first, or the files are many or not yours, run `fix --diff` and show its output before running `fix`. It writes nothing and marks invisible changes such as `⟨nbsp⟩`. To check only what a branch changed (for CI, or a project with many old issues), use `check --since origin/main`. For text that is wrong on purpose (test fixtures, an example of another language's quotes), add an `ignore` pattern to `.typoglot.json` or a `typoglot-ignore-next-line` comment rather than changing it.
 4. **Fix code, not just strings.** The checker reports hardcoded price, percent and date formatting in JS/TS, Swift, Kotlin/Java and Dart. Replace those with the platform formatter (see below). Never fix them by editing characters.
 5. Report what you changed in one or two lines. If you leave something on purpose (a product name like "4x4", a quote that must stay straight), say why.
 
@@ -42,7 +42,7 @@ Every language writes quotes, dashes, prices and spacing differently. Text that 
 
 **Prices.** Outside English, a four-digit amount is correct with or without a thousands separator (`1299,00 €` and `1.299,00 €`); from five digits it is grouped. Spanish may group with a no-break space instead of a period (`12 345,00 €`), as the RAE recommends. Don't change one correct form into the other.
 
-**Quote styles.** Where the table gives two, both are correct, but one text must not mix them. The project picks one in `.microtypo.json`:
+**Quote styles.** Where the table gives two, both are correct, but one text must not mix them. The project picks one in `.typoglot.json`:
 
 ```json
 { "quotes": { "es-ES": "«»", "it-IT": "“”", "de-DE": "»«" } }

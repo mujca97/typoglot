@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/skills/microtypo/scripts/hook.js\"",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/skills/typoglot/scripts/hook.js\"",
             "timeout": 15
           }
         ]

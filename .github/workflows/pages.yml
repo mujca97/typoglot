@@ -1,5 +1,5 @@
 # Publishes the showcase and checker in site/ to GitHub Pages.
-# The page imports the engine from ../skills/microtypo/engine; Pages serves only one folder,
+# The page imports the engine from ../skills/typoglot/engine; Pages serves only one folder,
 # so the engine is copied next to the page and the import is pointed at the copy.
 name: Pages
 
@@ -38,8 +38,8 @@ jobs:
         run: |
           mkdir _site
           cp -R site/. _site/
-          cp -R skills/microtypo/engine _site/engine
-          sed -i "s#'../skills/microtypo/engine/index.js'#'./engine/index.js'#" _site/app.js
+          cp -R skills/typoglot/engine _site/engine
+          sed -i "s#'../skills/typoglot/engine/index.js'#'./engine/index.js'#" _site/app.js
           grep -q "'./engine/index.js'" _site/app.js
           touch _site/.nojekyll
       - uses: actions/configure-pages@v6

@@ -26,7 +26,7 @@ let configDir = null;
 try {
   ({ config, dir: configDir } = findConfig(dirname(file)));
 } catch (e) {
-  process.stderr.write(`microtypo: ${e.message}\n`);
+  process.stderr.write(`typoglot: ${e.message}\n`);
   process.exit(0);
 }
 if (config.hook === false || isIgnored(file, config, configDir)) process.exit(0);
@@ -44,8 +44,8 @@ try {
   result = checkFile(source, file, options);
   if (!result.locale && config.locale) result = checkFile(source, file, { ...options, locale: config.locale });
 } catch (e) {
-  // A bad .microtypo.json (e.g. a quote style the language doesn't use): say so once, don't block.
-  process.stderr.write(`microtypo: ${e.message}\n`);
+  // A bad .typoglot.json (e.g. a quote style the language doesn't use): say so once, don't block.
+  process.stderr.write(`typoglot: ${e.message}\n`);
   process.exit(0);
 }
 
@@ -53,7 +53,7 @@ const issues = result.issues.filter((i) => i.severity !== 'info');
 if (!issues.length) process.exit(0);
 
 const rel = relative(input.cwd || process.cwd(), file) || file;
-const script = relative(input.cwd || process.cwd(), join(dirname(new URL(import.meta.url).pathname), 'microtypo.js'));
+const script = relative(input.cwd || process.cwd(), join(dirname(new URL(import.meta.url).pathname), 'typoglot.js'));
 const lines = issues.slice(0, MAX).map((i) => {
   const change = i.replacement != null ? ` ${visible(i.found)} → ${visible(i.replacement)}` : '';
   return `  ${rel}:${i.line}:${i.column} [${i.rule}] ${i.message}${change}`;
@@ -63,5 +63,5 @@ const fixable = issues.filter((i) => i.fixable).length;
 const hint = fixable
   ? `\n${fixable} can be fixed automatically: node "${script}" fix "${rel}"${result.locale ? '' : ' --locale <id>'}`
   : '';
-process.stderr.write(`microtypo found ${issues.length} issue${issues.length === 1 ? '' : 's'}${result.locale ? ` (${result.locale})` : ''}:\n${lines.join('\n')}${more}${hint}\nFix them unless they are intentional (then mention why).\n`);
+process.stderr.write(`typoglot found ${issues.length} issue${issues.length === 1 ? '' : 's'}${result.locale ? ` (${result.locale})` : ''}:\n${lines.join('\n')}${more}${hint}\nFix them unless they are intentional (then mention why).\n`);
 process.exit(2);

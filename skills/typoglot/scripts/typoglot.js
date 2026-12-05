@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// microtypo — check and fix microtypography in websites and apps.
+// typoglot — check and fix microtypography in websites and apps.
 import { readFileSync, writeFileSync, statSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative, resolve, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -12,23 +12,23 @@ function loadConfig(start) {
   try {
     return locateConfig(start);
   } catch (e) {
-    console.error(`microtypo: ${e.message}`);
+    console.error(`typoglot: ${e.message}`);
     process.exit(2);
   }
 }
 
-const HELP = `microtypo — microtypography for websites and apps
+const HELP = `typoglot — microtypography for websites and apps
 
 Usage
-  microtypo check [paths…]      report issues (exit 1 if any error or warning)
-  microtypo fix [paths…]        fix what is safe to fix, report the rest
-  microtypo fix --diff [paths…] preview the fixes as a diff, write nothing (exit 1 if any)
-  microtypo check --since <ref> only report issues on lines changed since a git ref, for CI
-  microtypo text "<text>"       check a string (use with --locale)
+  typoglot check [paths…]      report issues (exit 1 if any error or warning)
+  typoglot fix [paths…]        fix what is safe to fix, report the rest
+  typoglot fix --diff [paths…] preview the fixes as a diff, write nothing (exit 1 if any)
+  typoglot check --since <ref> only report issues on lines changed since a git ref, for CI
+  typoglot text "<text>"       check a string (use with --locale)
 
 Options
-  --locale <id>     ${LOCALE_IDS.join(', ')} (default: from the file path, <html lang>, or .microtypo.json)
-  --quotes <style>  quote style to enforce, e.g. "«»" or "“”" (default: .microtypo.json, else the style
+  --locale <id>     ${LOCALE_IDS.join(', ')} (default: from the file path, <html lang>, or .typoglot.json)
+  --quotes <style>  quote style to enforce, e.g. "«»" or "“”" (default: .typoglot.json, else the style
                     used most in each file, else the language default)
   --json            machine-readable output
   --no-code         skip code checks (hardcoded prices, dates, toFixed …)
@@ -39,10 +39,10 @@ Options
                     (e.g. origin/main), including uncommitted and untracked files
 
 Locales are read from paths like locales/de/…, de-CH.json, fr.lproj/, values-en-rGB/, app_de.arb.
-A .microtypo.json with { "locale": "de-DE" } sets the default for files without one, and
+A .typoglot.json with { "locale": "de-DE" } sets the default for files without one, and
 { "quotes": { "it-IT": "“”", "es-ES": "«»" } } picks the quote style per language.
 { "ignore": ["test/fixtures/"] } leaves files out (.gitignore patterns). A comment with
-microtypo-ignore-line, or microtypo-ignore-next-line on the line before, leaves one line out.
+typoglot-ignore-line, or typoglot-ignore-next-line on the line before, leaves one line out.
 
 In a diff, changed characters are highlighted and invisible ones are named:
 ␣ space, ⟨nbsp⟩ no-break space, ⟨thin-nbsp⟩ narrow no-break space, ⟨thin⟩ thin space, ⇥ tab.`;
@@ -82,7 +82,7 @@ function validateQuotes(quotes, locales) {
       }
     }
   } catch (e) {
-    console.error(`microtypo: ${e.message}`);
+    console.error(`typoglot: ${e.message}`);
     process.exit(2);
   }
 }
@@ -153,7 +153,7 @@ function printSkipped(results, quiet) {
   if (noLocale.length && !quiet) {
     const names = noLocale.slice(0, 3).map((r) => r.file).join(', ');
     const more = noLocale.length > 3 ? ` and ${noLocale.length - 3} more` : '';
-    console.log(c(2, `Not checked, no locale found: ${names}${more}. Use --locale, or "locale" in .microtypo.json.`));
+    console.log(c(2, `Not checked, no locale found: ${names}${more}. Use --locale, or "locale" in .typoglot.json.`));
   }
 }
 
@@ -244,18 +244,18 @@ function main() {
   let since = null;
   if (args.since != null) {
     if (cmd !== 'check' || !args.since) {
-      console.error('--since works with check: microtypo check --since <ref> [paths…]');
+      console.error('--since works with check: typoglot check --since <ref> [paths…]');
       process.exit(2);
     }
     try {
       since = changedLines(args.since);
     } catch (e) {
-      console.error(`microtypo: ${e.message}`);
+      console.error(`typoglot: ${e.message}`);
       process.exit(2);
     }
   }
   if (args.diff && cmd !== 'fix') {
-    console.error('--diff works with fix: microtypo fix --diff [paths…]');
+    console.error('--diff works with fix: typoglot fix --diff [paths…]');
     process.exit(2);
   }
 
@@ -328,7 +328,7 @@ function main() {
   } else if (args.diff) {
     const left = errors + warnings;
     console.log(c(1, `\n${fixed ? `${plural(fixed, 'change')} in ${plural(changedFiles, 'file')} would be made` : 'Nothing to fix'}, nothing was written.`));
-    if (left) console.log(c(2, `${plural(left, 'issue')} need a person after that: run microtypo check to see them.`));
+    if (left) console.log(c(2, `${plural(left, 'issue')} need a person after that: run typoglot check to see them.`));
     if (fixed) console.log(c(2, 'Run the same command without --diff to apply.'));
     printSkipped(results, args.quiet);
   } else {

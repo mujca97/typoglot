@@ -4,9 +4,9 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fixFile, lineDiff, inlineDiff } from '../skills/microtypo/engine/index.js';
+import { fixFile, lineDiff, inlineDiff } from '../skills/typoglot/engine/index.js';
 
-const CLI = new URL('../skills/microtypo/scripts/microtypo.js', import.meta.url).pathname;
+const CLI = new URL('../skills/typoglot/scripts/typoglot.js', import.meta.url).pathname;
 
 function run(args, cwd) {
   try {
@@ -17,7 +17,7 @@ function run(args, cwd) {
 }
 
 function project(files) {
-  const dir = mkdtempSync(join(tmpdir(), 'microtypo-'));
+  const dir = mkdtempSync(join(tmpdir(), 'typoglot-'));
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(join(dir, path, '..'), { recursive: true });
     writeFileSync(join(dir, path), text);

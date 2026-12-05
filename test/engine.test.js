@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fix, check } from '../skills/microtypo/engine/index.js';
+import { fix, check } from '../skills/typoglot/engine/index.js';
 
 const NB = '\u00A0';
 const NN = '\u202F';

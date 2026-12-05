@@ -1,7 +1,7 @@
-import { fix, check, LOCALES, LOCALE_IDS, RULES, CATEGORIES } from '../skills/microtypo/engine/index.js';
+import { fix, check, LOCALES, LOCALE_IDS, RULES, CATEGORIES } from '../skills/typoglot/engine/index.js';
 
 // Change this once the repo is public.
-const REPO = 'mujca97/microtypo';
+const REPO = 'mujca97/typoglot';
 
 const NB = '\u00A0';
 const NN = '\u202F';
@@ -10,7 +10,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const RULE_BY_ID = Object.fromEntries(RULES.map((r) => [r.id, r]));
 
 /** Engine messages name the language ("… in German (Germany).") — the page already shows it. */
-const shortMessage = (m) => m.replace(/ in [A-Z][a-z]+(?: [A-Z][a-z]+)? \([^)]*\)(?=[.:])/, '').replace(/ \(\.microtypo\.json\)/, '');
+const shortMessage = (m) => m.replace(/ in [A-Z][a-z]+(?: [A-Z][a-z]+)? \([^)]*\)(?=[.:])/, '').replace(/ \(\.typoglot\.json\)/, '');
 const isSpace = (t) => t !== '' && !/[^\s\u00A0\u202F\u2009]/.test(t);
 const catColor = (cat) => `var(--${cat})`;
 
@@ -455,7 +455,7 @@ function play() {
 
 // ---------- matrix ----------
 const MATRIX = [
-  ['Quotes', 'punctuation', () => '"Microtypo"'],
+  ['Quotes', 'punctuation', () => '"Typoglot"'],
   ['Inner quotes', 'punctuation', () => `"say 'hi'"`],
   ['Apostrophe', 'punctuation', () => "it's"],
   ['Dash', 'punctuation', () => 'this - and that'],
@@ -763,7 +763,7 @@ function setupChecker() {
 
 // ---------- wiring ----------
 function setupGlobal() {
-  for (const el of $$('code')) el.textContent = el.textContent.replace('mujca97/microtypo', REPO);
+  for (const el of $$('code')) el.textContent = el.textContent.replace('mujca97/typoglot', REPO);
   for (const a of $$('a[data-repo]')) a.href = `https://github.com/${REPO}`;
   $$('.copy').forEach((b) => b.addEventListener('click', () => copy($(b.dataset.copy).textContent, b)));
   $$('.prompts code').forEach((c) => {

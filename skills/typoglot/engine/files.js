@@ -12,16 +12,16 @@ function lineCol(source, offset) {
 }
 
 /**
- * Lines a comment tells microtypo to leave alone: `microtypo-ignore-line` on the line itself,
- * `microtypo-ignore-next-line` on the line before. Works in any comment syntax.
+ * Lines a comment tells typoglot to leave alone: `typoglot-ignore-line` on the line itself,
+ * `typoglot-ignore-next-line` on the line before. Works in any comment syntax.
  * @returns {Set<number>} 1-based line numbers
  */
 export function ignoredLines(source) {
   const out = new Set();
-  if (!source.includes('microtypo-ignore')) return out;
+  if (!source.includes('typoglot-ignore')) return out;
   source.split('\n').forEach((text, i) => {
-    if (text.includes('microtypo-ignore-next-line')) out.add(i + 2);
-    else if (text.includes('microtypo-ignore-line')) out.add(i + 1);
+    if (text.includes('typoglot-ignore-next-line')) out.add(i + 2);
+    else if (text.includes('typoglot-ignore-line')) out.add(i + 1);
   });
   return out;
 }
