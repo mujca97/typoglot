@@ -453,37 +453,79 @@ function play() {
   });
 }
 
-// ---------- matrix ----------
-const MATRIX = [
-  ['Quotes', 'punctuation', () => '"Typoglot"'],
-  ['Inner quotes', 'punctuation', () => `"say 'hi'"`],
-  ['Apostrophe', 'punctuation', () => "it's"],
-  ['Dash', 'punctuation', () => 'this - and that'],
-  ['Range', 'punctuation', () => '3-5'],
-  ['From … to', 'punctuation', (l) => `${l.rangeWords.from[0]} 9-17`],
-  ['Price', 'numbers', (l) => `1299.50 ${l.defaultCurrency}`],
-  ['Decimal', 'numbers', () => '3.5 km'],
-  ['Percent', 'spacing', () => '15%'],
-  ['Exclamation', 'spacing', () => 'Done!'],
-  ['Question', 'punctuation', () => 'Ready?'],
-  ['Size', 'numbers', () => '50x70 cm'],
-  ['Eszett', 'styles', () => 'Straße'],
-  ['Accent', 'styles', () => "perche'"]
+// ---------- one input, seven languages ----------
+/*
+ * Each rule is typed once; every card is the engine's fix for one language. Languages that write it
+ * the same way share a card, so the differences stand out.
+ */
+// [name, the sign on its tile, rule colour, what is typed (per language where it differs)]
+const SPECIMENS = [
+  ['Quotes', '„A“', 'punctuation', () => '"Hello"'],
+  ['Inner quotes', '‚a‘', 'punctuation', () => `"say 'hi'"`],
+  ['Dash', '–', 'punctuation', () => 'A - B - C'],
+  ['From … to', 'bis', 'punctuation', (l) => `${l.rangeWords.from[0]} 9-17`],
+  ['Question', '¿', 'punctuation', () => 'Ready?'],
+  ['Price', '€', 'numbers', (l) => `1299.50 ${l.defaultCurrency}`],
+  ['Decimal', '3,5', 'numbers', () => '3.5 km'],
+  ['Percent', '%', 'spacing', () => '15%'],
+  ['Exclamation', '¡', 'spacing', () => 'Wow!'],
+  ['Eszett', 'ß', 'styles', () => 'Straße'],
 ];
+let specimen = 0;
 
-function renderMatrix() {
-  if (!$("#matrix")) return;
-  const head = `<thead><tr><th>Rule · typed</th>${LOCALE_IDS.map((id) => `<th><span class="flag">${LOCALES[id].flag}</span>${LOCALES[id].name.replace(/ \(.+\)/, '')}<span class="code">${id}</span></th>`).join('')}</tr></thead>`;
-  const body = MATRIX.map(([label, cat, raw]) => {
-    const typed = raw({ rangeWords: { from: ['from'] }, defaultCurrency: '¤' });
-    const cells = LOCALE_IDS.map((id) => {
-      const input = raw(LOCALES[id]);
-      const out = fix(input, id).text;
-      return `<td class="out${out === input ? ' same' : ''}" lang="${id}">${renderText(out)}</td>`;
-    }).join('');
-    return `<tr><th><span class="cat" style="--c:${catColor(cat)}"></span>${label}<span class="raw">${escapeHtml(typed)}</span></th>${cells}</tr>`;
-  }).join('');
-  $('#matrix').innerHTML = head + `<tbody>${body}</tbody>`;
+/** The fixed text with each change tinted in the rule's colour; an added space shows as a small slot. */
+function highlightFix(input, out) {
+  return diff(input, out)
+    .map((o) => {
+      if (o.eq) return renderText(o.b);
+      if (!o.b) return '';
+      if (isSpace(o.b)) return `<span class="chg ws" title="${o.b === '\u202F' ? 'narrow no-break space' : 'no-break space'}">${o.b}</span>`;
+      return `<span class="chg">${renderText(o.b)}</span>`;
+    })
+    .join('');
+}
+
+function renderSpecimenSwitch() {
+  const tiles = $('.rule-tiles');
+  if (!tiles) return;
+  tiles.innerHTML = SPECIMENS.map(
+    ([label, glyph, cat], i) =>
+      `<button type="button" class="rule-tile" style="--c:${catColor(cat)}" aria-pressed="${i === specimen}" data-i="${i}"><span class="g" aria-hidden="true">${escapeHtml(glyph)}</span><span class="n">${escapeHtml(label)}</span></button>`,
+  ).join('');
+  $$('.rule-tile', tiles).forEach((b) =>
+    b.addEventListener('click', () => {
+      specimen = Number(b.dataset.i);
+      $$('.rule-tile', tiles).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      renderSpecimen();
+    }),
+  );
+}
+
+function renderSpecimen() {
+  const grid = $('#spec-grid');
+  if (!grid) return;
+  const [, , cat, raw] = SPECIMENS[specimen];
+  // What a visitor would type: the English form, with EUR for the price.
+  $('#spec-typed').textContent = raw({ rangeWords: { from: ['from'] }, defaultCurrency: 'EUR' });
+  const groups = new Map();
+  for (const id of LOCALE_IDS) {
+    const input = raw(LOCALES[id]);
+    const out = fix(input, id).text;
+    const key = `${input}\u0000${out}`;
+    if (!groups.has(key)) groups.set(key, { input, out, ids: [] });
+    groups.get(key).ids.push(id);
+  }
+  grid.innerHTML = [...groups.values()]
+    .map(({ input, out, ids }, i) => {
+      const same = out === input;
+      const langs = ids.map((id) => `<span>${flagBall(id)}${SHORT_NAMES[id]}</span>`).join('');
+      return `<article class="spec-card${same ? ' same' : ''}" style="--c:${catColor(cat)};--i:${i}">
+        <div class="spec-out" lang="${ids[0]}">${highlightFix(input, out)}</div>
+        ${same ? '<div class="spec-ok">Already correct</div>' : ''}
+        <div class="spec-langs">${langs}</div>
+      </article>`;
+    })
+    .join('');
 }
 
 // ---------- rules ----------
@@ -826,7 +868,8 @@ function setupGlass() {
 renderGlyphs();
 renderLocaleSwitch();
 renderDemo();
-renderMatrix();
+renderSpecimenSwitch();
+renderSpecimen();
 renderRules();
 setupChecker();
 setupDemoTaps();
