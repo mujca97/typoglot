@@ -99,6 +99,8 @@ const CASES = [
   ['es-ES', 'Genial! Gracias.', '¡Genial! Gracias.'],
   ['es-ES', 'Hola, qué tal?', 'Hola, qué tal?'],
   ['es-ES', '¿ Qué ?', '¿Qué?'],
+  ['es-ES', 'Cuesta 12.50?', '¿Cuesta 12.50?'],
+  ['es-ES', 'Hola. Cuesta 12.50?', 'Hola. ¿Cuesta 12.50?'],
   ['es-ES', 'Abierto de 9-17 h', `Abierto de 9 a 17${NB}h`],
   ['es-ES', 'entre 3-5 días', 'entre 3 y 5 días'],
   ['es-ES', 'Total: EUR 1299.00', `Total: 1299,00${NB}€`],

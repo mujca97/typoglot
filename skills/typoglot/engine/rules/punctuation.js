@@ -197,7 +197,8 @@ export const invertedMarks = {
       const closers = m[0];
       // The sentence: from the last sentence end (or line start) to this mark.
       let start = m.index;
-      while (start > 0 && !/[.?!…\n]/.test(text[start - 1])) start--;
+      // A period ends a sentence only before whitespace: "1299.50" or "z.B." are not sentence ends.
+      while (start > 0 && !/[?!…\n]/.test(text[start - 1]) && !(text[start - 1] === '.' && /\s/.test(text[start] ?? ' '))) start--;
       const sentence = text.slice(start, m.index);
       for (const [close, open] of [['?', '¿'], ['!', '¡']]) {
         if (!closers.includes(close) || sentence.includes(open)) continue;
