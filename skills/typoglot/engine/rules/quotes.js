@@ -60,6 +60,8 @@ export const quotes = {
     'fr-FR': ['"Bonjour"', '« Bonjour »'],
     'es-ES': ['"Hola"', '“Hola”'],
     'it-IT': ['"Ciao"', '“Ciao”'],
+    'hr-HR': ['"Bok"', '„Bok“'],
+    'sl-SI': ['"Živjo"', '„Živjo“'],
   },
   find(text, ctx) {
     const { locale } = ctx;

@@ -62,6 +62,29 @@ Why each rule exists, and the edge cases the checker deliberately leaves alone.
 - **Numbers:** decimal comma; thousands with a period from five digits up (CLDR): 1299,00 € but 12.345,00 €. No space before % (15%), following CLDR. 1.299,00 € with a separator is common and also accepted.
 - Not covered: Swiss Italian (it-CH) uses CHF and a decimal point in prices and is not supported yet.
 
+## Croatian (hr-HR)
+
+Following Hrvatski pravopis (Institut za hrvatski jezik i jezikoslovlje).
+
+- **Quotes:** „dolje-gore“ first, ‚jednostruki‘ inside: Rekao je „dobro ‚jutro‘“. »Guillemets« pointing inward are also correct; a project that uses them sets `"hr-HR": "»«"`. No spaces inside.
+- **Dashes:** a spaced en dash for asides (riječ – riječ); an en dash without spaces for ranges (3–5, 1991.–1995.).
+- **Ranges:** od 3 do 5 dana, između 3 i 5 dana.
+- **Numbers:** decimal comma, thousands with a period: 1.299,00 €. Four-digit amounts may go without the period (1299,00 €). Percent with a no-break space: 15 %.
+- **Dates:** a space after each period, and a period after the year, which is an ordinal: 12. 12. 2026. The checker adds the spaces (as no-break spaces) and the final period; a sentence that ends on the date needs only one period. "9. prosinca" is kept on one line.
+- **Abbreviations:** a space after each period: d. o. o., j. d. o. o.
+- Not covered: times (12.30 and 12:30 are both used) and Croatian in Bosnia and Herzegovina (hr-BA), which uses other currencies.
+
+## Slovenian (sl-SI)
+
+Following Slovenski pravopis (SAZU, ZRC SAZU).
+
+- **Quotes:** „spodnji-zgornji“ first, ‚enojni‘ inside. »Guillemets« pointing inward are just as correct and common in print; a project that uses them sets `"sl-SI": "»«"`. No spaces inside.
+- **Dashes:** a spaced en dash for asides (nestični pomišljaj: beseda – beseda); an en dash without spaces for ranges (stični pomišljaj: 3–5).
+- **Ranges:** od 3 do 5 dni, med 3 in 5 dni.
+- **Numbers:** decimal comma; thousands with a period from five digits up (CLDR), so 1299,00 € but 12.345,00 €; 1.299,00 € is also accepted. Percent with a no-break space: 15 %.
+- **Dates:** a space after each period and no period after the year: 12. 12. 2026. "9. decembra" is kept on one line.
+- **Abbreviations:** a space after each period: d. o. o., t. i., s. p.
+
 ## Quote styles in a project
 
 Mixing styles is the real mistake, more than either choice. The checker picks one style per file: the `quotes` setting in `.typoglot.json` if there is one, otherwise the style the file's strings use most, otherwise the language default. Marks in another accepted style are warnings; straight quotes become the chosen style.
@@ -75,6 +98,8 @@ Mixing styles is the real mistake, more than either choice. The checker picks on
 | fr-FR | `«»` |
 | es-ES | `“”`, `«»` |
 | it-IT | `“”`, `«»` |
+| hr-HR | `„“`, `»«` |
+| sl-SI | `„“`, `»«` |
 
 Names work too: `guillemets`, `double`, `single`, `low-high`, `inward-guillemets`.
 

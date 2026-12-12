@@ -1,6 +1,6 @@
 # typoglot
 
-Microtypography for websites and apps, in German (de-DE), Swiss German (de-CH), US and UK English, French, Spanish (es-ES) and Italian (it-IT). It works as a Claude Code skill, a plugin with a hook, a CLI, and a web page, all running the same engine.
+Microtypography for websites and apps, in German (de-DE), Swiss German (de-CH), US and UK English, French, Spanish (es-ES), Italian (it-IT), Croatian (hr-HR) and Slovenian (sl-SI). It works as a Claude Code skill, a plugin with a hook, a CLI, and a web page, all running the same engine.
 
 Try it in your browser: **https://mujca97.github.io/typoglot/**
 
@@ -11,11 +11,13 @@ Questions? Write us - we reply...    →  en-US  Questions? Write us—we reply�
 Commande confirmée!                  →  fr-FR  Commande confirmée !
 Preguntas? Escríbenos - respondemos  →  es-ES  ¿Preguntas? Escríbenos —respondemos
 E' pronto perche' funziona          →  it-IT  È pronto perché funziona
+Rok: 12.12.2026, Firma d.o.o.        →  hr-HR  Rok: 12. 12. 2026., Firma d. o. o.
+Skupaj: €1,299.00 (-15%)             →  sl-SI  Skupaj: 1299,00 € (−15 %)
 ```
 
 ## What it does
 
-- **Fixes text** in translation and content files: quotation marks, apostrophes, dashes, ranges, ellipses, minus and multiplication signs, prices, decimal separators, percent signs, no-break spaces, German abbreviations, ß in capitals and in Swiss German, Mr./Mr in US and British English, French and Spanish ordinals (2e, 2.º), French spacing before `; : ! ?`, Spanish ¿ ¡ and raya, and Italian accents typed as apostrophes.
+- **Fixes text** in translation and content files: quotation marks, apostrophes, dashes, ranges, ellipses, minus and multiplication signs, prices, decimal separators, percent signs, no-break spaces, German abbreviations, ß in capitals and in Swiss German, Mr./Mr in US and British English, French and Spanish ordinals (2e, 2.º), French spacing before `; : ! ?`, Spanish ¿ ¡ and raya, Italian accents typed as apostrophes, and Croatian and Slovenian dates and abbreviations (12. 12. 2026., d. o. o.).
 - **Leaves everything else alone:** keys, placeholders (`{name}`, `{{count}}`, `%s`, `%1$d`, `%@`, ICU), HTML tags, URLs, code and escapes. JSON, YAML and XML stay valid.
 - **Flags code** that formats prices, percentages and dates by hand (JS/TS, Swift, Kotlin/Java, Dart), and points to `Intl.NumberFormat`, `formatted()`, `NumberFormat` and similar.
 

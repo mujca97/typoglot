@@ -1,5 +1,5 @@
 // Cases from a rule audit against the style references (Duden/DIN 5008, Imprimerie nationale, RAE,
-// Chicago/Oxford): correct text must pass untouched, and fixes must not change what was already right.
+// Chicago/Oxford, Hrvatski pravopis, Slovenski pravopis): correct text must pass untouched, and fixes must not change what was already right.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { check, fix } from '../skills/typoglot/engine/index.js';
@@ -87,4 +87,25 @@ test('fixing a price keeps its accepted grouping and corrects only the spacing',
   assert.equal(fix('Preis: 1299,00 €', 'de-DE').text, 'Preis: 1299,00 €');
   assert.equal(fix('Preis: 1.299,00 €', 'de-DE').text, 'Preis: 1.299,00 €');
   assert.equal(fix('Preis: EUR 1299.00', 'de-DE').text, 'Preis: 1.299,00 €');
+});
+
+test('Croatian and Slovenian: correct text passes untouched', () => {
+  for (const [locale, text] of [
+    ['hr-HR', `Rok je 12. 12. 2026.`],
+    ['hr-HR', `Rok je 12.${N}12.${N}2026. Hvala.`],
+    ['hr-HR', 'Tvrtka d. o. o. i j. d. o. o.'],
+    ['hr-HR', `Cijena: 1.299,00${N}€, popust 15${N}%.`],
+    ['hr-HR', `Cijena: 1299,00${N}€`],
+    ['hr-HR', 'Rekao je „dobro ‚jutro‘“.'],
+    ['hr-HR', 'Rekao je »bok« i »hvala«.'],
+    ['sl-SI', `Rok je 12. 12. 2026.`],
+    ['sl-SI', `Rok: 12. 12. 2026, potem pa ne.`],
+    ['sl-SI', 'Podjetje d. o. o., t. i. test'],
+    ['sl-SI', `Cena: 1299,00${N}€ in 1.299,00${N}€.`],
+    ['sl-SI', 'Rekel je »živjo«.'],
+  ]) assert.deepEqual(problems(text, locale), [], `${locale} ${text}`);
+  // Version numbers and decimals are not dates.
+  assert.equal(fix('Verzija 1.2.3', 'hr-HR').text, 'Verzija 1.2.3');
+  assert.equal(fix('Iznos 12.12.20261', 'hr-HR').text, 'Iznos 12.12.20261');
+  assert.equal(fix('Datum 32.13.2026', 'sl-SI').text, 'Datum 32.13.2026');
 });

@@ -151,6 +151,56 @@ export const LOCALES = {
     defaultCurrency: 'EUR',
     sharpS: true,
   },
+  'hr-HR': {
+    id: 'hr-HR',
+    lang: 'hr',
+    name: 'Croatian (Croatia)',
+    flag: '🇭🇷',
+    // Hrvatski pravopis (IHJJ): „dolje-gore“ first; »guillemets« pointing inward are also correct.
+    quoteStyles: {
+      '„“': { open: '„', close: '“', innerOpen: '‚', innerClose: '‘' },
+      '»«': { open: '»', close: '«', innerOpen: '›', innerClose: '‹' },
+    },
+    defaultQuotes: '„“',
+    dash: ` ${EN_DASH} `,
+    unitSpace: NBSP,
+    percentSpace: NBSP, // 15 %
+    abbreviationSpace: NBSP,
+    abbreviations: [['d', 'o', 'o'], ['j', 'd', 'o', 'o']],
+    // 12. 12. 2026. — spaced, with a period after the year too.
+    dateYearPeriod: true,
+    rangeWords: { from: ['od', 'između'], to: 'do', and: 'i' },
+    // Genitive, as dates write them: 9. prosinca
+    months: ['siječnja', 'veljače', 'ožujka', 'travnja', 'svibnja', 'lipnja', 'srpnja', 'kolovoza', 'rujna', 'listopada', 'studenoga', 'studenog', 'prosinca'],
+    keepTogether: ['br\\.', 'str\\.', 'čl\\.', 'sv\\.', '§§?'],
+    defaultCurrency: 'EUR',
+    sharpS: true,
+  },
+  'sl-SI': {
+    id: 'sl-SI',
+    lang: 'sl',
+    name: 'Slovenian (Slovenia)',
+    flag: '🇸🇮',
+    // Slovenski pravopis: „spodnji-zgornji“ and »guillemets« pointing inward are both correct; print often uses » «.
+    quoteStyles: {
+      '„“': { open: '„', close: '“', innerOpen: '‚', innerClose: '‘' },
+      '»«': { open: '»', close: '«', innerOpen: '›', innerClose: '‹' },
+    },
+    defaultQuotes: '„“',
+    dash: ` ${EN_DASH} `,
+    unitSpace: NBSP,
+    percentSpace: NBSP, // 15 %
+    abbreviationSpace: NBSP,
+    abbreviations: [['d', 'o', 'o'], ['t', 'i'], ['s', 'p']],
+    // 12. 12. 2026 — spaced, no period after the year.
+    dateYearPeriod: false,
+    rangeWords: { from: ['od', 'med'], to: 'do', and: 'in' },
+    // Genitive, as dates write them: 9. decembra
+    months: ['januarja', 'februarja', 'marca', 'aprila', 'maja', 'junija', 'julija', 'avgusta', 'septembra', 'oktobra', 'novembra', 'decembra'],
+    keepTogether: ['št\\.', 'str\\.', 'čl\\.', '§§?'],
+    defaultCurrency: 'EUR',
+    sharpS: true,
+  },
 };
 
 export const LOCALE_IDS = Object.keys(LOCALES);
@@ -180,7 +230,7 @@ export function resolveLocale(input) {
   const exact = `${l}-${r}`;
   if (LOCALES[exact]) return exact;
   if (!r) {
-    const fallback = { de: 'de-DE', en: 'en-US', fr: 'fr-FR', es: 'es-ES', it: 'it-IT' }[l];
+    const fallback = { de: 'de-DE', en: 'en-US', fr: 'fr-FR', es: 'es-ES', it: 'it-IT', hr: 'hr-HR', sl: 'sl-SI' }[l];
     return fallback || null;
   }
   // Same language, other region: only fall back where the rules really are the same.

@@ -83,7 +83,7 @@ export const rangeWithWord = {
   fixable: true,
   title: 'Ranges after "from"',
   summary: 'After from/von/de/da, write the word (to/bis/à/a), not a dash.',
-  examples: { 'de-DE': ['von 9–17 Uhr', 'von 9 bis 17 Uhr'], 'en-US': ['from 9-5', 'from 9 to 5'], 'fr-FR': ['de 9-17 h', 'de 9 à 17 h'], 'es-ES': ['de 9-17 h', 'de 9 a 17 h'], 'it-IT': ['da 3-5 giorni', 'da 3 a 5 giorni'] },
+  examples: { 'de-DE': ['von 9–17 Uhr', 'von 9 bis 17 Uhr'], 'en-US': ['from 9-5', 'from 9 to 5'], 'fr-FR': ['de 9-17 h', 'de 9 à 17 h'], 'es-ES': ['de 9-17 h', 'de 9 a 17 h'], 'it-IT': ['da 3-5 giorni', 'da 3 a 5 giorni'], 'hr-HR': ['od 3-5 dana', 'od 3 do 5 dana'], 'sl-SI': ['od 3-5 dni', 'od 3 do 5 dni'] },
   find(text, { locale }) {
     const { from, to, and } = locale.rangeWords;
     const re = new RegExp(`(?<![\\p{L}])(${from.map(escapeRe).join('|')})(${SP}+${NUM})(${SP}?[-–—]${SP}?)(?=${NUM})`, 'giud');
@@ -103,7 +103,7 @@ export const parentheticalDash = {
   severity: 'error',
   fixable: true,
   title: 'Dashes',
-  summary: 'A hyphen is not a dash. German, French, Italian and British English use a spaced en dash ( – ), American English a closed em dash (—), Spanish the raya closed against the aside (—así—).',
+  summary: 'A hyphen is not a dash. German, French, Italian, Croatian, Slovenian and British English use a spaced en dash ( – ), American English a closed em dash (—), Spanish the raya closed against the aside (—así—).',
   examples: {
     'de-DE': ['Wir antworten - versprochen', 'Wir antworten – versprochen'],
     'de-CH': ['Wir antworten - versprochen', 'Wir antworten – versprochen'],
@@ -112,6 +112,8 @@ export const parentheticalDash = {
     'fr-FR': ['Nous répondons - promis', 'Nous répondons – promis'],
     'es-ES': ['Escríbenos - respondemos hoy', 'Escríbenos —respondemos hoy'],
     'it-IT': ['Scrivici - rispondiamo subito', 'Scrivici – rispondiamo subito'],
+    'hr-HR': ['Pišite nam - odgovaramo brzo', 'Pišite nam – odgovaramo brzo'],
+    'sl-SI': ['Pišite nam - odgovorimo hitro', 'Pišite nam – odgovorimo hitro'],
   },
   find(text, { locale }) {
     const german = locale.lang === 'de';

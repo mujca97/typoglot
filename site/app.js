@@ -190,7 +190,7 @@ function renderGlyphs() {
 }
 
 // ---------- locale switch ----------
-const SHORT_NAMES = { 'de-DE': 'German', 'de-CH': 'Swiss', 'en-US': 'US', 'en-GB': 'UK', 'fr-FR': 'French', 'es-ES': 'Spanish', 'it-IT': 'Italian' };
+const SHORT_NAMES = { 'de-DE': 'German', 'de-CH': 'Swiss', 'en-US': 'US', 'en-GB': 'UK', 'fr-FR': 'French', 'es-ES': 'Spanish', 'it-IT': 'Italian', 'hr-HR': 'Croatian', 'sl-SI': 'Slovenian' };
 
 function renderLocaleSwitch() {
   $('.locale-switch').innerHTML = LOCALE_IDS.map((id) => {
@@ -299,6 +299,28 @@ const DEMO = {
       ['checkout.discount', 'Sconto: -15 %'],
       ['checkout.total', 'Totale: EUR 1299.00', 'total'],
       ['checkout.help', "Domande? Scrivici - rispondiamo in 24h perche' ci teniamo..."],
+    ],
+  },
+  'hr-HR': {
+    path: 'locales/hr/checkout.json',
+    rows: [
+      ['checkout.title', 'Narudžba je potvrđena !', 'title'],
+      ['checkout.product', 'Poster "Swiss Style" - 50x70 cm'],
+      ['checkout.delivery', 'Dostava od 3-5 radnih dana, najkasnije 12.12.2026'],
+      ['checkout.discount', 'Popust: -15%'],
+      ['checkout.total', 'Ukupno: EUR 1299.00', 'total'],
+      ['checkout.help', 'Pitanja? Pišite nam - Typo d.o.o. odgovara u 24h...'],
+    ],
+  },
+  'sl-SI': {
+    path: 'locales/sl/checkout.json',
+    rows: [
+      ['checkout.title', 'Naročilo je potrjeno !', 'title'],
+      ['checkout.product', 'Plakat "Swiss Style" - 50x70 cm'],
+      ['checkout.delivery', 'Dostava v 3-5 delovnih dneh, najpozneje 12.12.2026'],
+      ['checkout.discount', 'Popust: -15%'],
+      ['checkout.total', 'Skupaj: €1,299.00', 'total'],
+      ['checkout.help', 'Vprašanja? Pišite nam - Typo d.o.o. odgovori v 24h...'],
     ],
   },
 };
@@ -453,7 +475,7 @@ function play() {
   });
 }
 
-// ---------- one input, seven languages ----------
+// ---------- one input, every language ----------
 /*
  * Each rule is typed once; every card is the engine's fix for one language. Languages that write it
  * the same way share a card, so the differences stand out.
@@ -571,6 +593,8 @@ const SAMPLES = {
   'en-GB': 'Hi Anna,\n\nThanks for your order! Your "Swiss Style" poster (50x70 cm) is on its way - it\'ll arrive in 3-5 working days.\n\nTotal: GBP 1299.00 (incl. -15 % off)\nQuestions? Write to Ms. Lee, we\'re here from 9-5...',
   'es-ES': 'Hola, Ana:\n\nGracias por tu pedido! Tu póster "Swiss Style" (50x70 cm) ya está en camino - llegará al 2º piso en 3-5 días laborables.\n\nTotal: EUR 1299.00 (descuento de -15%)\nTienes preguntas? Estamos aquí de 9-17 h...',
   'it-IT': "Ciao Anna,\n\ngrazie per il tuo ordine! Il tuo poster \"Swiss Style\" (50x70 cm) e' in viaggio - arrivera' in 3-5 giorni lavorativi.\n\nTotale: EUR 1299.00 (sconto del -15 %)\nDomande? Siamo qui da lunedi' a venerdi', perche' ci teniamo...",
+  'hr-HR': 'Bok Ana,\n\nhvala na narudžbi! Tvoj poster "Swiss Style" (50x70 cm) je na putu - stiže za 3-5 radnih dana, najkasnije 12.12.2026.\n\nUkupno: EUR 1299.00 (uklj. -15% popusta)\nPitanja? Typo d.o.o. je tu od 9-17 h...',
+  'sl-SI': 'Živjo Ana,\n\nhvala za naročilo! Tvoj plakat "Swiss Style" (50x70 cm) je na poti - prispe v 3-5 delovnih dneh, najpozneje 12.12.2026.\n\nSkupaj: €1,299.00 (vklj. -15% popusta)\nVprašanja? Typo d.o.o. je tu od 9-17 h...',
   'fr-FR': 'Bonjour Anna,\n\nMerci pour votre commande! Votre affiche "Swiss Style" (50x70 cm) est en route - livraison au 2ème étage sous 3-5 jours ouvrés.\n\nTotal: 1299.00 EUR (remise de -15%)\nDes questions? Nous sommes là de 9-17 h...',
 };
 let checkerTouched = false;
@@ -649,7 +673,7 @@ const CATEGORY_GLYPHS = {
 };
 
 /** Each language's flag as a small glossy sphere, drawn in CSS (.flag-ball.f-*). */
-const FLAG_CODES = { 'de-DE': 'de', 'de-CH': 'ch', 'en-US': 'us', 'en-GB': 'uk', 'fr-FR': 'fr', 'es-ES': 'es', 'it-IT': 'it' };
+const FLAG_CODES = { 'de-DE': 'de', 'de-CH': 'ch', 'en-US': 'us', 'en-GB': 'uk', 'fr-FR': 'fr', 'es-ES': 'es', 'it-IT': 'it', 'hr-HR': 'hr', 'sl-SI': 'si' };
 function flagBall(id) {
   return `<span class="flag-ball f-${FLAG_CODES[id]}" aria-hidden="true"></span>`;
 }

@@ -1,6 +1,6 @@
 ---
 name: typoglot
-description: Microtypography for websites and apps in German (de-DE), Swiss German (de-CH), US and UK English, French, Spanish (es-ES) and Italian (it-IT) — the right quotation marks, dashes, apostrophes, prices, number and date formats, units, and no-break spaces for each language. Use when writing or editing UI text, translation files (JSON, YAML, ARB, .strings, strings.xml, .po, XLIFF), Markdown or HTML content in these languages; when adding a locale; when a price, date or number "looks wrong" in one country; or when the user asks to check or fix typography. Also use when writing code that shows numbers, prices, percentages or dates to users.
+description: Microtypography for websites and apps in German (de-DE), Swiss German (de-CH), US and UK English, French, Spanish (es-ES), Italian (it-IT), Croatian (hr-HR) and Slovenian (sl-SI) — the right quotation marks, dashes, apostrophes, prices, number and date formats, units, and no-break spaces for each language. Use when writing or editing UI text, translation files (JSON, YAML, ARB, .strings, strings.xml, .po, XLIFF), Markdown or HTML content in these languages; when adding a locale; when a price, date or number "looks wrong" in one country; or when the user asks to check or fix typography. Also use when writing code that shows numbers, prices, percentages or dates to users.
 ---
 
 # Microtypography for every language
@@ -9,7 +9,7 @@ Every language writes quotes, dashes, prices and spacing differently. Text that 
 
 ## Workflow
 
-1. **Know the locale of each piece of text.** It is usually in the path (`locales/de/…`, `de-CH.json`, `fr.lproj/`, `values-fr/`, `app_en_GB.arb`) or in `<html lang>`. Bare `de`, `en`, `fr`, `es` and `it` mean de-DE, en-US, fr-FR, es-ES and it-IT. Other locales (de-AT, fr-CA, es-MX, it-CH…) are not covered: leave their typography alone.
+1. **Know the locale of each piece of text.** It is usually in the path (`locales/de/…`, `de-CH.json`, `fr.lproj/`, `values-fr/`, `app_en_GB.arb`) or in `<html lang>`. Bare `de`, `en`, `fr`, `es`, `it`, `hr` and `sl` mean de-DE, en-US, fr-FR, es-ES, it-IT, hr-HR and sl-SI. Other locales (de-AT, fr-CA, es-MX, it-CH…) are not covered: leave their typography alone.
 2. **Write text correctly from the start**, using the table below.
 3. **Check, then fix.** Run the bundled checker (Node 18+), found next to this file:
    ```bash
@@ -24,21 +24,22 @@ Every language writes quotes, dashes, prices and spacing differently. Text that 
 
 ## The rules
 
-| | de-DE | de-CH | en-US | en-GB | fr-FR | es-ES | it-IT |
-|---|---|---|---|---|---|---|---|
-| Quotes | „Text“ (or »Text«) | «Text» | “Text” | “Text” (or ‘Text’) | « Text » (narrow no-break spaces inside; regular no-break spaces also correct) | “Texto” (or «Texto») | “Testo” (or «Testo») |
-| Inner quotes | ‚Text‘ (›Text‹) | ‹Text› | ‘Text’ | ‘Text’ (“Text”) | “Text” | ‘Texto’ (“Texto”) | ‘Testo’ (“Testo”) |
-| Apostrophe | ’ | ’ | ’ | ’ | ’ | ’ | ’ (l’amico, po’) |
-| Dash (aside) | Wort – Wort | Wort – Wort | word—word | word – word | mot – mot | texto —inciso— texto | testo – inciso – testo |
-| Range | 3–5 | 3–5 | 3–5 | 3–5 | 3–5 | 3–5 | 3–5 |
-| "from … to" | von 9 bis 17 | von 9 bis 17 | from 9 to 5 | from 9 to 5 | de 9 à 17 | de 9 a 17 | da 3 a 5, tra 3 e 5 |
-| Price | 1.299,00 € | CHF 1’299.00 | $1,299.00 | £1,299.00 | 1 299,00 € | 1299,00 € (12.345,00 €) | 1299,00 € (12.345,00 €) |
-| Decimal | 3,5 km | 3.5 km | 3.5 km | 3.5 km | 3,5 km | 3,5 km | 3,5 km |
-| Percent | 15 % | 15% | 15% | 15% | 15 % | 15 % | 15% |
-| Before ; : ! ? | nothing | nothing | nothing | nothing | narrow no-break space before ; ! ?, no-break space before : | nothing | nothing |
-| Questions | – | – | – | – | – | ¿Qué? ¡Hola! (opening marks where the question starts) | – |
-| Accents | – | – | – | – | – | – | è, È, perché, più — never e’, E’, perche’ |
-| ß | yes, but SS in capitals | never: always ss | – | – | – | – | – |
+| | de-DE | de-CH | en-US | en-GB | fr-FR | es-ES | it-IT | hr-HR | sl-SI |
+|---|---|---|---|---|---|---|---|---|---|
+| Quotes | „Text“ (or »Text«) | «Text» | “Text” | “Text” (or ‘Text’) | « Text » (narrow no-break spaces inside; regular no-break spaces also correct) | “Texto” (or «Texto») | “Testo” (or «Testo») | „Tekst“ (or »Tekst«) | „Besedilo“ (or »Besedilo«) |
+| Inner quotes | ‚Text‘ (›Text‹) | ‹Text› | ‘Text’ | ‘Text’ (“Text”) | “Text” | ‘Texto’ (“Texto”) | ‘Testo’ (“Testo”) | ‚Tekst‘ (›Tekst‹) | ‚Besedilo‘ (›Besedilo‹) |
+| Apostrophe | ’ | ’ | ’ | ’ | ’ | ’ | ’ (l’amico, po’) | ’ | ’ |
+| Dash (aside) | Wort – Wort | Wort – Wort | word—word | word – word | mot – mot | texto —inciso— texto | testo – inciso – testo | riječ – riječ | beseda – beseda |
+| Range | 3–5 | 3–5 | 3–5 | 3–5 | 3–5 | 3–5 | 3–5 | 3–5 | 3–5 |
+| "from … to" | von 9 bis 17 | von 9 bis 17 | from 9 to 5 | from 9 to 5 | de 9 à 17 | de 9 a 17 | da 3 a 5, tra 3 e 5 | od 3 do 5, između 3 i 5 | od 3 do 5, med 3 in 5 |
+| Price | 1.299,00 € | CHF 1’299.00 | $1,299.00 | £1,299.00 | 1 299,00 € | 1299,00 € (12.345,00 €) | 1299,00 € (12.345,00 €) | 1.299,00 € | 1299,00 € (12.345,00 €) |
+| Decimal | 3,5 km | 3.5 km | 3.5 km | 3.5 km | 3,5 km | 3,5 km | 3,5 km | 3,5 km | 3,5 km |
+| Percent | 15 % | 15% | 15% | 15% | 15 % | 15 % | 15% | 15 % | 15 % |
+| Before ; : ! ? | nothing | nothing | nothing | nothing | narrow no-break space before ; ! ?, no-break space before : | nothing | nothing | nothing | nothing |
+| Dates | – | – | – | – | – | – | – | 12. 12. 2026. (period after the year) | 12. 12. 2026 |
+| Questions | – | – | – | – | – | ¿Qué? ¡Hola! (opening marks where the question starts) | – | – | – |
+| Accents | – | – | – | – | – | – | è, È, perché, più — never e’, E’, perche’ | – | – |
+| ß | yes, but SS in capitals | never: always ss | – | – | – | – | – | – | – |
 
 **Prices.** Outside English, a four-digit amount is correct with or without a thousands separator (`1299,00 €` and `1.299,00 €`); from five digits it is grouped. Spanish may group with a no-break space instead of a period (`12 345,00 €`), as the RAE recommends. Don't change one correct form into the other.
 
@@ -53,7 +54,7 @@ Without a setting, follow the style the file already uses most, and the first on
 Everywhere:
 - Ellipsis `…`, not `...`. Minus `−5`, not `-5`. Dimensions `50 × 70 cm`, not `50x70`. Feet and inches `5′11″`. Arrow `→`, not `->`.
 - A **no-break space** (U+00A0) between a number and its unit (`5 km`, `24 h`), before `%` and `€` where the locale has a space, and in `8. Mai`, `May 8`, `Nr. 5`, `§ 3`.
-- German abbreviations take a **narrow no-break space** (U+202F): `z. B.`, `d. h.`, `u. a.`
+- German abbreviations take a **narrow no-break space** (U+202F): `z. B.`, `d. h.`, `u. a.` Croatian and Slovenian ones take a space after each period: `d. o. o.`, `t. i.`
 - German genitive takes no apostrophe: `Annas Café`, `Max’ Bar`. Contractions keep it: `geht’s`.
 - Honorifics: US English `Mr. Lee`, `Dr. Kim`; British English usually `Mr Lee`, `Dr Kim`. A British text that writes `Mr.` follows a house style: leave it.
 - Ordinals: French `2e`, `1er`, `1re` (never `2ème`, `2è`, `1ère`); Spanish `1.º`, `2.ª` (never `2°` or `2º`).

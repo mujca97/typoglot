@@ -32,8 +32,8 @@ export const spaceBeforePunctuation = {
   severity: 'error',
   fixable: true,
   title: 'Space before punctuation',
-  summary: 'In German, English, Spanish and Italian, no space before , . ; : ! ? (and none after ¿ ¡).',
-  locales: ['de-DE', 'de-CH', 'en-US', 'en-GB', 'es-ES', 'it-IT'],
+  summary: 'Outside French, no space before , . ; : ! ? (and none after ¿ ¡).',
+  locales: ['de-DE', 'de-CH', 'en-US', 'en-GB', 'es-ES', 'it-IT', 'hr-HR', 'sl-SI'],
   examples: { 'de-DE': ['Fertig !', 'Fertig!'], 'en-US': ['Done !', 'Done!'] },
   find(text) {
     return [
@@ -137,8 +137,8 @@ export const percentSpace = {
   severity: 'warning',
   fixable: true,
   title: 'Percent sign',
-  summary: 'German, French and Spanish put a no-break space before %; English, Swiss German and Italian none.',
-  examples: { 'de-DE': ['15%', '15 %'], 'de-CH': ['15 %', '15%'], 'en-US': ['15 %', '15%'], 'en-GB': ['15 %', '15%'], 'fr-FR': ['15%', '15 %'], 'es-ES': ['15%', '15 %'], 'it-IT': ['15 %', '15%'] },
+  summary: 'German, French, Spanish, Croatian and Slovenian put a no-break space before %; English, Swiss German and Italian none.',
+  examples: { 'de-DE': ['15%', '15 %'], 'de-CH': ['15 %', '15%'], 'en-US': ['15 %', '15%'], 'en-GB': ['15 %', '15%'], 'fr-FR': ['15%', '15 %'], 'es-ES': ['15%', '15 %'], 'it-IT': ['15 %', '15%'], 'hr-HR': ['15%', '15 %'], 'sl-SI': ['15%', '15 %'] },
   find(text, { locale }) {
     return scan(/(?<=\d)([ \t\u00A0\u202F\u2009]?)%/gd, text, (m) => {
       const want = locale.percentSpace;
@@ -158,17 +158,21 @@ export const abbreviationSpace = {
   severity: 'warning',
   fixable: true,
   title: 'Abbreviations',
-  summary: 'German abbreviations like z. B. take a narrow no-break space after each period.',
-  locales: ['de-DE', 'de-CH'],
-  examples: { 'de-DE': ['z.B.', 'z. B.'], 'de-CH': ['d.h.', 'd. h.'] },
+  summary: 'Abbreviations of several words take a space after each period: z. B. in German (narrow), d. o. o. in Croatian and Slovenian.',
+  locales: ['de-DE', 'de-CH', 'hr-HR', 'sl-SI'],
+  examples: { 'de-DE': ['z.B.', 'z. B.'], 'de-CH': ['d.h.', 'd. h.'], 'hr-HR': ['Firma d.o.o.', 'Firma d. o. o.'], 'sl-SI': ['Podjetje d.o.o.', 'Podjetje d. o. o.'] },
   find(text, { locale }) {
     const issues = [];
-    for (const parts of DE_ABBREVIATIONS) {
+    for (const parts of locale.abbreviations || DE_ABBREVIATIONS) {
       const src = parts.map((p, i) => (i === 0 ? `([${p.toLowerCase()}${p.toUpperCase()}])` : escapeRe(p))).join(`\\.${SP}?`) + '\\.';
       const re = new RegExp(`(?<![\\p{L}])${src}`, 'gu');
       for (const m of text.matchAll(re)) {
         const want = [m[1], ...parts.slice(1)].join(`.${locale.abbreviationSpace}`) + '.';
-        if (m[0] !== want) issues.push({ start: m.index, end: m.index + m[0].length, replacement: want, message: `Write “${want.replace(/\u202F/g, ' ')}” with a narrow no-break space.` });
+        if (m[0] === want) continue;
+        // Any space is right outside German, where a no-break space is only nicer: d. o. o.
+        if (locale.lang !== 'de' && m[0].replace(/[ \u00A0\u202F]/g, ' ') === want.replace(/\u00A0/g, ' ')) continue;
+        const shown = want.replace(/[\u00A0\u202F]/g, ' ');
+        issues.push({ start: m.index, end: m.index + m[0].length, replacement: want, message: locale.lang === 'de' ? `Write “${shown}” with a narrow no-break space.` : `Write “${shown}” with a space after each period.` });
       }
     }
     return issues;
@@ -201,6 +205,10 @@ export const noBreakSpace = {
     } else if (locale.lang === 'fr') {
       pats.push(new RegExp(`(?<![\\p{N}])(?:\\d{1,2}|1er)( )(?:${months})(?![\\p{L}])`, 'gud'));
       pats.push(new RegExp(`(?<![\\p{L}])(?:n°|N°|p\\.|§§?)( )(?=\\d)`, 'gud'));
+    } else if (locale.keepTogether) {
+      // Croatian, Slovenian: 9. prosinca, br. 5
+      pats.push(new RegExp(`(?<![\\p{N}])\\d{1,2}\\.( )(?:${months})(?![\\p{L}])`, 'gud'));
+      pats.push(new RegExp(`(?<![\\p{L}])(?:${locale.keepTogether.join('|')})( )(?=\\d)`, 'giud'));
     }
     const issues = [];
     for (const re of pats) {

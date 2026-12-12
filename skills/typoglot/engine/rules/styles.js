@@ -8,7 +8,7 @@ export const sharpSCaps = {
   fixable: true,
   title: 'ß in capitals',
   summary: 'No ß in all-caps text: STRASSE, not STRAßE.',
-  locales: ['de-DE', 'en-US', 'en-GB', 'fr-FR', 'es-ES', 'it-IT'],
+  locales: ['de-DE', 'en-US', 'en-GB', 'fr-FR', 'es-ES', 'it-IT', 'hr-HR', 'sl-SI'],
   examples: { 'de-DE': ['GROßE PREISE', 'GROSSE PREISE'] },
   find(text) {
     return scan(/\p{L}*ß\p{L}*/gu, text, (m) => {

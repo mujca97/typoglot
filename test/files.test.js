@@ -16,6 +16,10 @@ test('locale detection from common i18n paths', () => {
     'src/locales/es/common.json': 'es-ES',
     'res/values-es/strings.xml': 'es-ES',
     'ios/it.lproj/Localizable.strings': 'it-IT',
+    'src/locales/hr/common.json': 'hr-HR',
+    'res/values-hr/strings.xml': 'hr-HR',
+    'messages/sl-SI.json': 'sl-SI',
+    'lib/l10n/app_sl.arb': 'sl-SI',
   };
   for (const [path, want] of Object.entries(cases)) assert.equal(detectLocaleFromPath(path)?.locale, want, path);
   assert.equal(detectLocaleFromPath('locales/de-AT.json').locale, null); // found, but not supported

@@ -79,6 +79,8 @@ export const currency = {
     'fr-FR': ['1,299.00 €', '1 299,00 €'],
     'es-ES': ['€1,299.00', '1299,00 €'],
     'it-IT': ['EUR 1299.00', '1299,00 €'],
+    'hr-HR': ['EUR 1299.00', '1.299,00 €'],
+    'sl-SI': ['€1,299.00', '1299,00 €'],
   },
   find(text, { locale }) {
     const before = new RegExp(`(?<![\\p{L}\\p{N}])(${SYMBOL_RE})${SP}?(${AMOUNT})(?![\\p{N}]|[.,][\\p{N}–-]|[.,]?[–-])`, 'gu');
@@ -112,8 +114,8 @@ export const decimalSeparator = {
   severity: 'error',
   fixable: true,
   title: 'Decimal separator',
-  summary: 'German, French, Spanish and Italian use a decimal comma (3,5 km), English a decimal point (3.5 km).',
-  locales: ['de-DE', 'fr-FR', 'es-ES', 'it-IT', 'en-US', 'en-GB'],
+  summary: 'German, French, Spanish, Italian, Croatian and Slovenian use a decimal comma (3,5 km), English a decimal point (3.5 km).',
+  locales: ['de-DE', 'fr-FR', 'es-ES', 'it-IT', 'hr-HR', 'sl-SI', 'en-US', 'en-GB'],
   examples: { 'de-DE': ['3.5 km', '3,5 km'], 'fr-FR': ['3.5 km', '3,5 km'], 'en-US': ['3,5 km', '3.5 km'] },
   find(text, { locale }) {
     const comma = locale.lang !== 'en';
@@ -157,6 +159,34 @@ export const multiplication = {
   },
 };
 
+/**
+ * Croatian and Slovenian dates: a space after each period, 12. 12. 2026. Croatian also puts a period
+ * after the year (it is an ordinal), Slovenian does not.
+ */
+export const dateFormat = {
+  id: 'date-format',
+  category: 'numbers',
+  severity: 'warning',
+  fixable: true,
+  title: 'Dates',
+  summary: 'Croatian and Slovenian write dates with a space after each period: 12. 12. 2026. in Croatian (with a period after the year), 12. 12. 2026 in Slovenian.',
+  locales: ['hr-HR', 'sl-SI'],
+  examples: { 'hr-HR': ['12.12.2026', '12. 12. 2026.'], 'sl-SI': ['12.12.2026', '12. 12. 2026'] },
+  find(text, { locale }) {
+    return scan(/(?<![\p{N}.,])(\d{1,2})\.([ \u00A0\u202F]?)(\d{1,2})\.([ \u00A0\u202F]?)(\d{4})(?![\p{N}]|[.,]\d)/gu, text, (m) => {
+      const [, d, s1, mo, s2, y] = m;
+      if (+d < 1 || +d > 31 || +mo < 1 || +mo > 12) return null;
+      const end = m.index + m[0].length;
+      // Croatian: add the period after the year (it stays before , ; : and brackets), unless a sentence ends there.
+      const addPeriod = locale.dateYearPeriod && !/^[.?!…]/.test(text.slice(end));
+      if (s1 && s2 && !addPeriod) return null;
+      const want = `${d}.${s1 || NBSP}${mo}.${s2 || NBSP}${y}${addPeriod ? '.' : ''}`;
+      const shown = want.replace(/[\u00A0\u202F]/g, ' ');
+      return { start: m.index, end, replacement: want, message: `Write the date as ${shown} in ${locale.name}.` };
+    });
+  },
+};
+
 const VEHICLE = /\b(?:car|cars|truck|trucks|vehicle|vehicles|SUV|pickup|jeep|drive|offroad|off-road|Auto|Autos|Fahrzeug|Fahrzeuge|Geländewagen|Antrieb|voiture|véhicule|coche|vehículo|tracción|auto|veicolo|trazione)\b/iu;
 
 const FRACTIONS = { '1/2': '½', '1/4': '¼', '3/4': '¾', '1/3': '⅓', '2/3': '⅔' };
@@ -179,4 +209,4 @@ export const fractions = {
   },
 };
 
-export default [currency, decimalSeparator, multiplication, fractions];
+export default [currency, decimalSeparator, dateFormat, multiplication, fractions];
