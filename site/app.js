@@ -800,9 +800,17 @@ function setupChecker() {
   });
   preview.addEventListener('focusin', (e) => e.target.closest('.hit') && showIssuePop(e.target.closest('.hit')));
   preview.addEventListener('focusout', hideIssuePop);
-  preview.addEventListener('click', (e) => {
+  // A tap focuses the mark before its click arrives, and the focus already opens the card: so whether
+  // the tap should open or close it is decided on touch-down, before focus changes anything.
+  let down = { mouse: false, open: null };
+  preview.addEventListener('pointerdown', (e) => {
     const hit = e.target.closest('.hit');
-    if (hit && !(hit.classList.contains('active') && $('#issue-pop').classList.contains('show'))) showIssuePop(hit);
+    down = { mouse: e.pointerType === 'mouse', open: hit?.classList.contains('active') && $('#issue-pop').classList.contains('show') ? hit : null };
+  });
+  preview.addEventListener('click', (e) => {
+    if (down.mouse) return; // a mouse already opens and closes the cards by hovering
+    const hit = e.target.closest('.hit');
+    if (hit && hit !== down.open) showIssuePop(hit);
     else hideIssuePop();
   });
   document.addEventListener('keydown', (e) => e.key === 'Escape' && hideIssuePop());
