@@ -208,7 +208,14 @@ code { font-family: var(--mono); }
 .locale-cap { display: none; }
 /* When the names don't fit on one line (app.js sets .flags): bigger flags with no track, the chosen
    one in a white circle, its name above */
-.flags .locale-switch { gap: 4px; padding: 0; margin-bottom: 14px; background: none; box-shadow: none; border-radius: 0; overflow: visible; }
+.flags .locale-switch { gap: 4px; padding: 2px; margin-bottom: 14px; background: none; box-shadow: none; border-radius: 0; }
+/* Too many flags for the screen: the row swipes sideways and snaps to a flag; the edge with more flags
+   past it fades out (app.js sets .more-l / .more-r) */
+.flags .locale-switch { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 2px; }
+.flags .locale-switch .locale-btn { scroll-snap-align: start; }
+.flags .locale-switch.more-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+.flags .locale-switch.more-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px); mask-image: linear-gradient(90deg, transparent, #000 36px); }
+.flags .locale-switch.more-l.more-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, transparent, #000 36px calc(100% - 36px), transparent); }
 .flags .locale-switch .locale-btn { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 50%; }
 .flags .locale-switch .locale-btn .flag-ball { transform: scale(1.4); }
 .flags .locale-switch .locale-btn:not([aria-selected='true']) .flag-ball { filter: saturate(.75); opacity: .82; }

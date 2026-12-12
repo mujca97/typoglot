@@ -198,6 +198,7 @@ function renderLocaleSwitch() {
     return `<button type="button" role="tab" class="locale-btn" data-locale="${id}" aria-selected="${id === locale}" title="${l.name}">${flagBall(id)}<span class="locale-name">${SHORT_NAMES[id]}</span></button>`;
   }).join('');
   $$('.locale-btn').forEach((b) => b.addEventListener('click', () => setLocale(b.dataset.locale)));
+  $('.locale-switch').addEventListener('scroll', fadeLocaleEdges, { passive: true });
   $('.locale-cap').textContent = SHORT_NAMES[locale];
   fitLocaleSwitch();
 }
@@ -208,12 +209,38 @@ function fitLocaleSwitch() {
   const strip = $('.locale-switch');
   section.classList.remove('flags');
   section.classList.toggle('flags', strip.scrollWidth > strip.clientWidth + 1);
+  showSelectedFlag(false);
+  fadeLocaleEdges();
+}
+
+/** Fade the strip's edge on each side that has more flags past it. */
+function fadeLocaleEdges() {
+  const strip = $('.locale-switch');
+  const max = strip.scrollWidth - strip.clientWidth;
+  strip.classList.toggle('more-l', max > 1 && strip.scrollLeft > 1);
+  strip.classList.toggle('more-r', max > 1 && strip.scrollLeft < max - 1);
+}
+
+/** Scroll the strip (only sideways, never the page) so the chosen flag is in full view. */
+function showSelectedFlag(smooth = true) {
+  const strip = $('.locale-switch');
+  const btn = $('.locale-btn[aria-selected="true"]', strip);
+  if (!btn || strip.scrollWidth <= strip.clientWidth + 1) return;
+  const room = 40; // keep a neighbour peeking past the fade, so it's clear the row goes on
+  const left = btn.getBoundingClientRect().left - strip.getBoundingClientRect().left + strip.scrollLeft;
+  const right = left + btn.offsetWidth;
+  let to = strip.scrollLeft;
+  if (left - room < to) to = left - room;
+  else if (right + room > to + strip.clientWidth) to = right + room - strip.clientWidth;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  strip.scrollTo({ left: Math.max(0, to), behavior: smooth && !reduce ? 'smooth' : 'auto' });
 }
 
 function setLocale(id) {
   locale = id;
   $$('.locale-btn').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.locale === id)));
   $('.locale-cap').textContent = SHORT_NAMES[id];
+  showSelectedFlag();
   hideDemoPop();
   renderDemo();
   settle($('.demo'));
