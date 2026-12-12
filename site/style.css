@@ -39,6 +39,27 @@
   --pill-shadow: 0 0 0 1px rgba(20, 30, 40, .12), inset 0 1.5px 0 #fff, inset 0 -3px 6px -2px rgba(20, 30, 40, .06);
   --pill-shadow-hover: 0 0 0 1px rgba(20, 30, 40, .22), inset 0 1.5px 0 #fff, inset 0 -3px 6px -2px rgba(20, 30, 40, .06);
   --inset: inset 0 1px 3px rgba(40, 20, 60, .10), inset 0 0 0 1px rgba(40, 20, 60, .05);
+  /* Theme surfaces: the dark theme below swaps these */
+  --bg-clear: rgba(242, 243, 245, 0);
+  --glass: rgba(255, 255, 255, .72);
+  --glass-strong: rgba(255, 255, 255, .9);
+  --track: #e6e8eb;
+  --screen: #fff;
+  --screen-before: #fafbfc;
+  --popover: #fff;
+  --row-active: #eceef1;
+  --lip: #fff;
+  --red: #d23a3a;
+  --red-tint: #ffe5e5;
+  --selection: #b4dcff;
+  --ink-mix: #000; /* rule colours are mixed toward this to read as text on their tint */
+  --tile: rgba(255, 255, 255, .45);
+  --tile-hover: rgba(255, 255, 255, .85);
+  --tip-bg: rgba(20, 18, 22, .92);
+  --scroll-thumb: rgba(20, 30, 40, .16);
+  --scroll-thumb-hover: rgba(20, 30, 40, .32);
+  --glow: .85; /* strength of the glass reflection on white pills */
+  color-scheme: light;
   /* Like the marble: soft highlight on top, deeper blue middle, aqua glow rising from the bottom */
   --gloss:
     radial-gradient(55% 40% at 50% 8%, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, 0) 70%),
@@ -55,6 +76,47 @@
   /* motion: strong custom curves, short durations */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Dark: the same glass, lit from within on a deep slate. index.html sets data-theme from the
+   stored choice or the system setting before the page paints. */
+:root[data-theme='dark'] {
+  --bg: #0e1013;
+  --text: #eceef2;
+  --muted: #9a96a2;
+  --faint: #68646f;
+  --divider: #23262c;
+  --accent-ink: #4fd0fa;
+
+  --surface: linear-gradient(180deg, #1a1d22 0%, #16191d 100%);
+  --card-shadow: 0 0 0 1px rgba(255, 255, 255, .07), inset 0 1px 0 rgba(255, 255, 255, .06);
+  --shadow: 0 1px 0 rgba(255, 255, 255, .08) inset, 0 0 0 1px rgba(255, 255, 255, .08), 0 10px 30px -10px rgba(0, 0, 0, .6);
+  --pill: linear-gradient(180deg, #2a2e35 0%, #22252b 100%);
+  --pill-shadow: 0 0 0 1px rgba(255, 255, 255, .09), inset 0 1px 0 rgba(255, 255, 255, .09), inset 0 -3px 6px -2px rgba(0, 0, 0, .25);
+  --pill-shadow-hover: 0 0 0 1px rgba(255, 255, 255, .2), inset 0 1px 0 rgba(255, 255, 255, .09), inset 0 -3px 6px -2px rgba(0, 0, 0, .25);
+  --inset: inset 0 1px 3px rgba(0, 0, 0, .4), inset 0 0 0 1px rgba(255, 255, 255, .05);
+  --gloss-shadow: 0 1px 0 rgba(255, 255, 255, .45) inset, 0 -2px 5px rgba(0, 60, 110, .3) inset, 0 4px 18px -2px rgba(0, 185, 242, .4);
+
+  --bg-clear: rgba(14, 16, 19, 0);
+  --glass: rgba(26, 29, 34, .72);
+  --glass-strong: rgba(30, 33, 39, .92);
+  --track: #15171b;
+  --screen: #111317;
+  --screen-before: #121418;
+  --popover: #1f2228;
+  --row-active: #2a2e35;
+  --lip: rgba(255, 255, 255, .08);
+  --red: #ff6b6b;
+  --red-tint: rgba(255, 90, 90, .16);
+  --selection: #1f4e7a;
+  --ink-mix: #fff;
+  --tile: rgba(255, 255, 255, .03);
+  --tile-hover: rgba(255, 255, 255, .07);
+  --tip-bg: rgba(44, 47, 54, .96);
+  --scroll-thumb: rgba(255, 255, 255, .14);
+  --scroll-thumb-hover: rgba(255, 255, 255, .28);
+  --glow: .3;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -78,11 +140,11 @@ code { font-family: var(--mono); }
 }
 .masthead::before {
   content: ''; position: absolute; inset: 0 0 -18px; z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, var(--bg) 55%, rgba(242, 243, 245, 0));
+  background: linear-gradient(180deg, var(--bg) 55%, var(--bg-clear));
 }
 .masthead-inner {
   display: flex; align-items: center; gap: 4px; padding: 6px;
-  background: rgba(255, 255, 255, .72); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  background: var(--glass); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
   border-radius: 999px; box-shadow: var(--card-shadow);
 }
 .wordmark {
@@ -139,7 +201,7 @@ code { font-family: var(--mono); }
 /* Pill buttons */
 .locale-switch {
   display: flex; width: fit-content; gap: 2px; padding: 4px; margin: 0 auto 14px; max-width: 100%;
-  border-radius: 999px; background: #e6e8eb; box-shadow: var(--inset);
+  border-radius: 999px; background: var(--track); box-shadow: var(--inset);
   overflow-x: auto; scrollbar-width: none;
 }
 .locale-switch::-webkit-scrollbar { display: none; }
@@ -205,7 +267,7 @@ code { font-family: var(--mono); }
 .after .card-tag { --c: var(--accent); }
 .card-tag .dot, .card-foot { display: none; }
 .screen {
-  margin: 4px 0 0; border-radius: 20px; background: #fff;
+  margin: 4px 0 0; border-radius: 20px; background: var(--screen);
   box-shadow: 0 0 0 1px rgba(40, 20, 60, .05), 0 2px 6px -3px rgba(60, 30, 90, .1);
 }
 .app-row { padding: 14px 18px; }
@@ -216,9 +278,9 @@ code { font-family: var(--mono); }
 .app-row.total .app-val { font-weight: 700; }
 
 /* Before: same text as After; what's wrong is marked in red */
-.before .screen { background: #fafbfc; }
+.before .screen { background: var(--screen-before); }
 /* the same tinted mark as a fix in After, but always red */
-.mark { position: relative; color: #d23a3a; border-radius: 4px; padding: 0 1px; cursor: help; background: rgba(229, 72, 77, .13); }
+.mark { position: relative; color: var(--red); border-radius: 4px; padding: 0 1px; cursor: help; background: rgba(229, 72, 77, .13); }
 .mark.zero { background: none; padding: 0; }
 .mark sup { display: none; }
 
@@ -230,7 +292,7 @@ code { font-family: var(--mono); }
 .swap.on .new {
   display: inline; border-radius: 4px; padding: 0 1px;
   /* the fix in its rule's color, darkened a little so it reads on the tint */
-  color: color-mix(in srgb, var(--c) 82%, #000); font-weight: 650;
+  color: color-mix(in srgb, var(--c) 82%, var(--ink-mix)); font-weight: 650;
   background: color-mix(in srgb, var(--c) 22%, transparent);
 }
 .swap { position: relative; cursor: help; }
@@ -238,7 +300,7 @@ code { font-family: var(--mono); }
 .swap.ws.on .new { display: inline-block; min-width: .42em; height: 1.05em; padding: 0; vertical-align: -.16em; border-radius: 3px; background: color-mix(in srgb, var(--c) 42%, transparent); }
 /* Editing: the caret selects each mistake and types the fix (app.js drives the timing) */
 #demo-after { position: relative; }
-.swap.sel .old { color: var(--text); text-decoration: none; opacity: 1; background: #b4dcff; border-radius: 2px; }
+.swap.sel .old { color: var(--text); text-decoration: none; opacity: 1; background: var(--selection); border-radius: 2px; }
 .swap.typing .new { display: inline-block; clip-path: inset(-4px 100% -4px 0); animation: type var(--t) steps(var(--n)) forwards; }
 @keyframes type { to { clip-path: inset(-4px 0 -4px 0); } }
 .edit-caret {
@@ -263,7 +325,7 @@ body.show-invisible .sp { background: color-mix(in srgb, var(--spacing) 18%, tra
 .rule-tile {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0;
   padding: 14px 6px 11px; border: 0; border-radius: 18px; cursor: pointer; user-select: none; font: inherit;
-  background: rgba(255, 255, 255, .45); box-shadow: 0 0 0 1px rgba(20, 30, 40, .06); color: var(--muted);
+  background: var(--tile); box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent); color: var(--muted);
   transition: transform 160ms var(--ease-out), box-shadow 200ms ease, background-color 200ms ease, color 200ms ease;
 }
 .rule-tile .g {
@@ -273,20 +335,20 @@ body.show-invisible .sp { background: color-mix(in srgb, var(--spacing) 18%, tra
 .rule-tile .n { font-size: 12px; line-height: 1.2; font-weight: 600; text-align: center; hyphens: auto; -webkit-hyphens: auto; }
 .rule-tile[aria-pressed='true'] {
   color: var(--text); background: var(--surface);
-  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, transparent), inset 0 1.5px 0 #fff, 0 8px 18px -10px color-mix(in srgb, var(--c) 70%, transparent);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, transparent), inset 0 1.5px 0 var(--lip), 0 8px 18px -10px color-mix(in srgb, var(--c) 70%, transparent);
 }
-.rule-tile[aria-pressed='true'] .g { color: color-mix(in srgb, var(--c) 85%, #000); }
+.rule-tile[aria-pressed='true'] .g { color: color-mix(in srgb, var(--c) 85%, var(--ink-mix)); }
 .rule-tile:active { transform: scale(0.96); }
 .rule-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {
-  .rule-tile:not([aria-pressed='true']):hover { background: rgba(255, 255, 255, .85); color: var(--text); }
+  .rule-tile:not([aria-pressed='true']):hover { background: var(--tile-hover); color: var(--text); }
   .rule-tile:not([aria-pressed='true']):hover .g { color: color-mix(in srgb, var(--c) 70%, #555); }
 }
 
 /* What was typed: a small white chip, the mistake in red like the Before card */
 .spec-typed { margin: 0 0 16px; text-align: center; color: var(--muted); font-size: 14px; font-weight: 600; }
 .spec-typed code {
-  margin-left: 6px; padding: 4px 12px; border-radius: 999px; font-family: var(--font); font-size: 16px; font-weight: 600; color: #d23a3a;
+  margin-left: 6px; padding: 4px 12px; border-radius: 999px; font-family: var(--font); font-size: 16px; font-weight: 600; color: var(--red);
   background: var(--pill); box-shadow: var(--pill-shadow); white-space: pre;
 }
 
@@ -300,7 +362,7 @@ body.show-invisible .sp { background: color-mix(in srgb, var(--spacing) 18%, tra
 @keyframes spec-in { from { opacity: 0; transform: translateY(8px); filter: blur(3px); } }
 .spec-out { font-size: 30px; line-height: 1.2; font-weight: 650; letter-spacing: -.02em; color: var(--text); overflow-wrap: anywhere; }
 /* each change in the rule's colour, like the fixes in the After card */
-.spec-out .chg { border-radius: 5px; padding: 0 1px; color: color-mix(in srgb, var(--c) 82%, #000); background: color-mix(in srgb, var(--c) 20%, transparent); }
+.spec-out .chg { border-radius: 5px; padding: 0 1px; color: color-mix(in srgb, var(--c) 82%, var(--ink-mix)); background: color-mix(in srgb, var(--c) 20%, transparent); }
 .spec-out .chg.ws { display: inline-block; min-width: .3em; height: .95em; padding: 0; vertical-align: -.12em; border-radius: 4px; background: color-mix(in srgb, var(--spacing) 45%, transparent); }
 .spec-out .sp { background: color-mix(in srgb, var(--spacing) 18%, transparent); border-radius: 3px; }
 .spec-card.same .spec-out { color: var(--muted); }
@@ -335,7 +397,7 @@ body.show-invisible .sp { background: color-mix(in srgb, var(--spacing) 18%, tra
 .lang-list {
   position: absolute; top: calc(100% + 8px); left: 0; z-index: 15; min-width: 240px;
   margin: 0; padding: 6px; list-style: none; outline: none;
-  background: rgba(255, 255, 255, .9); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  background: var(--glass-strong); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
   border-radius: 20px; box-shadow: 0 0 0 1px rgba(40, 20, 60, .06), 0 16px 40px -12px rgba(60, 30, 90, .28), 0 2px 6px rgba(40, 20, 60, .06);
   /* Scales out of the trigger, not from its own center */
   transform-origin: 24px top;
@@ -352,7 +414,7 @@ body.show-invisible .sp { background: color-mix(in srgb, var(--spacing) 18%, tra
   font-size: 14px; font-weight: 500; color: var(--text); cursor: pointer; user-select: none;
 }
 .lang-option .lang-flag { display: inline-flex; }
-.lang-option.active { background: #eceef1; }
+.lang-option.active { background: var(--row-active); }
 .lang-option[aria-selected='true'] { color: var(--accent-ink); font-weight: 600; }
 .lang-check { width: 14px; height: 14px; margin-left: auto; color: var(--accent-ink); opacity: 0; }
 .lang-option[aria-selected='true'] .lang-check { opacity: 1; }
@@ -361,8 +423,8 @@ body.show-invisible .sp { background: color-mix(in srgb, var(--spacing) 18%, tra
 }
 #check-text {
   flex: 1; margin: 6px; border: 0; border-radius: 20px; resize: none; padding: 16px 18px;
-  font-size: 16px; line-height: 1.75; outline: none; min-height: 260px; background: #fff;
-  box-shadow: 0 0 0 1px rgba(40, 20, 60, .08);
+  font-size: 16px; line-height: 1.75; outline: none; min-height: 260px; background: var(--screen);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent);
 }
 #check-text:focus { box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px rgba(0, 185, 242, .22); }
 
@@ -374,7 +436,7 @@ body.show-invisible .sp { background: color-mix(in srgb, var(--spacing) 18%, tra
 .score .good { color: var(--accent-ink); }
 
 .checker-preview {
-  margin: 6px; padding: 16px 18px; border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px rgba(40, 20, 60, .05);
+  margin: 6px; padding: 16px 18px; border-radius: 20px; background: var(--screen); box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent);
   flex: 1; font-size: 16px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 260px;
 }
 .hit {
@@ -389,7 +451,7 @@ body.show-invisible .sp { background: color-mix(in srgb, var(--spacing) 18%, tra
 .checker-output, .demo { position: relative; }
 .issue-pop {
   position: absolute; z-index: 20; left: 0; top: 0; width: 260px; padding: 11px 13px 12px;
-  border-radius: 16px; background: #fff; pointer-events: none;
+  border-radius: 16px; background: var(--popover); pointer-events: none;
   box-shadow: 0 0 0 1px rgba(20, 30, 40, .08), 0 12px 32px rgba(20, 30, 40, .14), 0 2px 6px rgba(20, 30, 40, .06);
   opacity: 0; transform: translateY(4px) scale(.97); transform-origin: var(--ox, 50%) top;
   transition: opacity 150ms ease, transform 200ms var(--ease-out);
@@ -401,9 +463,9 @@ body.show-invisible .sp { background: color-mix(in srgb, var(--spacing) 18%, tra
 .pop-head .lift-q { font-size: 15px; transform: translateY(-3px); }
 .pop-diff { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 9px 0 7px; font-size: 19px; line-height: 1.4; }
 .pop-diff del, .pop-diff ins { min-width: 30px; border-radius: 7px; padding: 1px 7px; text-align: center; text-decoration: none; }
-.pop-diff del { color: #d23a3a; background: #ffe5e5; text-decoration: line-through; text-decoration-color: rgba(210, 58, 58, .6); }
+.pop-diff del { color: var(--red); background: var(--red-tint); text-decoration: line-through; text-decoration-color: rgba(210, 58, 58, .6); }
 /* the fix in its rule's color (darkened so it reads on the tint); mistakes stay red */
-.pop-diff ins { color: color-mix(in srgb, var(--c) 72%, #000); background: color-mix(in srgb, var(--c) 16%, #fff); font-weight: 600; }
+.pop-diff ins { color: color-mix(in srgb, var(--c) 72%, var(--ink-mix)); background: color-mix(in srgb, var(--c) 16%, var(--popover)); font-weight: 600; }
 .pop-why { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 /* a space, made visible as a small bracket */
 .wsm { display: inline-block; width: 6px; height: 7px; margin: 0 1px; border: 1.5px solid currentColor; border-top: 0; border-radius: 0 0 2px 2px; opacity: .75; vertical-align: 0; }
@@ -428,7 +490,7 @@ body.show-invisible .sp { background: color-mix(in srgb, var(--spacing) 18%, tra
 
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
-  background: rgba(255, 255, 255, .85); backdrop-filter: blur(14px); color: var(--text); font-weight: 600;
+  background: var(--glass-strong); backdrop-filter: blur(14px); color: var(--text); font-weight: 600;
   padding: 10px 18px; border-radius: 999px; font-size: 13px; box-shadow: var(--shadow); z-index: 30;
   transition: opacity 150ms ease, transform 150ms var(--ease-out); /* exit: quick */
 }
@@ -545,7 +607,7 @@ body.show-invisible .sp { background: color-mix(in srgb, var(--spacing) 18%, tra
 [data-tip]::after {
   content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 10px); z-index: 10;
   width: max-content; max-width: 240px; padding: 7px 11px; border-radius: 12px;
-  background: rgba(20, 18, 22, .92); color: #fff; font: 500 12.5px/1.4 var(--font); text-align: left; white-space: normal;
+  background: var(--tip-bg); color: #fff; font: 500 12.5px/1.4 var(--font); text-align: left; white-space: normal;
   text-decoration: none; letter-spacing: 0;
   opacity: 0; transform: translateX(-50%) translateY(3px) scale(.97); transform-origin: 50% 100%; pointer-events: none;
   transition: opacity 125ms var(--ease-out), transform 125ms var(--ease-out);
@@ -584,6 +646,8 @@ body.show-invisible .sp { background: color-mix(in srgb, var(--spacing) 18%, tra
   transition: --nx 320ms var(--ease-out), --ny 320ms var(--ease-out), opacity 260ms ease;
 }
 .lit::before { opacity: 1; }
+/* On the dark pills the white glow would glare: keep it a soft rim */
+.lit:is(.cta-quiet, .lang-trigger, .copy.quiet, .ctl:not(.primary))::before { opacity: var(--glow); }
 @media (prefers-reduced-motion: reduce) {
   .cta::before, .cta-quiet::before, .copy::before, .ctl::before, .lang-trigger::before, .wm-tile::before { transition: opacity 260ms ease; }
 }
@@ -632,11 +696,38 @@ body.show-invisible .sp { background: color-mix(in srgb, var(--spacing) 18%, tra
 #check-text::-webkit-scrollbar, .checker-preview::-webkit-scrollbar, .lang-list::-webkit-scrollbar { width: 12px; height: 12px; }
 #check-text::-webkit-scrollbar-track, .checker-preview::-webkit-scrollbar-track, .lang-list::-webkit-scrollbar-track { background: transparent; margin: 14px 0; }
 #check-text::-webkit-scrollbar-thumb, .checker-preview::-webkit-scrollbar-thumb, .lang-list::-webkit-scrollbar-thumb {
-  border: 4px solid transparent; border-radius: 999px; background: rgba(20, 30, 40, .16) padding-box;
+  border: 4px solid transparent; border-radius: 999px; background: var(--scroll-thumb) padding-box;
 }
-#check-text::-webkit-scrollbar-thumb:hover, .checker-preview::-webkit-scrollbar-thumb:hover, .lang-list::-webkit-scrollbar-thumb:hover { background-color: rgba(20, 30, 40, .32); }
+#check-text::-webkit-scrollbar-thumb:hover, .checker-preview::-webkit-scrollbar-thumb:hover, .lang-list::-webkit-scrollbar-thumb:hover { background-color: var(--scroll-thumb-hover); }
 #check-text::-webkit-scrollbar-corner { background: transparent; }
 /* Firefox has no scrollbar pseudo-elements: use its thin scrollbar in the same colors */
 @supports not selector(::-webkit-scrollbar) {
-  #check-text, .checker-preview, .lang-list { scrollbar-width: thin; scrollbar-color: rgba(20, 30, 40, .22) transparent; }
+  #check-text, .checker-preview, .lang-list { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb-hover) transparent; }
 }
+
+/* ---------- Theme toggle ---------- */
+/* Same round pill as the GitHub button; the sun and moon swap with a small turn */
+.theme-toggle {
+  flex: none; position: relative; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; margin-left: 6px;
+  border: 0; border-radius: 50%; cursor: pointer; color: var(--text); background: var(--pill); box-shadow: var(--pill-shadow);
+  transition: box-shadow 200ms ease, transform 160ms var(--ease-out);
+}
+.theme-toggle + .gh { margin-left: 6px; }
+.theme-toggle svg {
+  grid-area: 1 / 1; width: 18px; height: 18px;
+  transition: opacity 200ms ease, transform 320ms var(--ease-out);
+}
+.theme-toggle .moon { opacity: 0; transform: rotate(-60deg) scale(.6); }
+[data-theme='dark'] .theme-toggle .sun { opacity: 0; transform: rotate(60deg) scale(.6); }
+[data-theme='dark'] .theme-toggle .moon { opacity: 1; transform: none; }
+.theme-toggle:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .theme-toggle:hover { box-shadow: var(--pill-shadow-hover); } }
+@media (prefers-reduced-motion: reduce) { .theme-toggle svg { transition: opacity 200ms ease; } }
+@media (max-width: 480px) {
+  .theme-toggle { width: 34px; height: 34px; margin-left: 4px; }
+  .theme-toggle + .gh { margin-left: 4px; }
+  .theme-toggle svg { width: 16px; height: 16px; }
+}
+/* Switching themes: the browser crossfades one snapshot of the page into the next (app.js uses a view
+   transition), so nothing restyles frame by frame and gradients change together with flat colours */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; animation-timing-function: ease; }

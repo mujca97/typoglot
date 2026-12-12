@@ -891,6 +891,42 @@ function setupGlass() {
   }
 }
 
+/**
+ * Light or dark. index.html sets data-theme before the first paint; this keeps it in step with the
+ * system setting until the visitor picks one with the header button, which is then remembered.
+ */
+function setupTheme() {
+  const root = document.documentElement;
+  const btn = $('#theme-toggle');
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const stored = () => {
+    try { return localStorage.getItem('typoglot-theme'); } catch { return null; }
+  };
+  const set = (theme) => {
+    root.dataset.theme = theme;
+    btn.setAttribute('aria-pressed', String(theme === 'dark'));
+  };
+  // One crossfade of the whole page where the browser can; an instant switch otherwise
+  const apply = (theme, fade) => {
+    if (fade && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(() => set(theme));
+    } else set(theme);
+  };
+  apply(stored() || (system.matches ? 'dark' : 'light'));
+  system.addEventListener('change', (e) => {
+    if (!stored()) apply(e.matches ? 'dark' : 'light', true);
+  });
+  btn.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    // Back to the system's choice: forget the override, so it follows the system again
+    try {
+      if (next === (system.matches ? 'dark' : 'light')) localStorage.removeItem('typoglot-theme');
+      else localStorage.setItem('typoglot-theme', next);
+    } catch {}
+    apply(next, true);
+  });
+}
+
 renderGlyphs();
 renderLocaleSwitch();
 renderDemo();
@@ -907,3 +943,4 @@ new ResizeObserver(([e]) => {
 document.fonts?.ready.then(fitLocaleSwitch);
 setupGlobal();
 setupGlass();
+setupTheme();
